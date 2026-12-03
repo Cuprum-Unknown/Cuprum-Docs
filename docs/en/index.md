@@ -20,6 +20,9 @@ features:
   - title: Mod management
     details: Import and install mods, and manage mod profiles.
     link: /en/guide/mods
+  - title: Mod profiles
+    details: Reuse stored mod versions and switch between loadouts.
+    link: /en/guide/profiles
   - title: Multiplayer
     details: Host a room or join a friend using a room code.
     link: /en/guide/multiplayer

@@ -26,6 +26,7 @@ export default defineConfig({
             items: [
               { text: '快速开始', link: '/guide/' },
               { text: '模组管理', link: '/guide/mods' },
+              { text: '模组档案', link: '/guide/profiles' },
               { text: '联机', link: '/guide/multiplayer' }
             ]
           },
@@ -61,6 +62,7 @@ export default defineConfig({
             items: [
               { text: 'Getting started', link: '/en/guide/' },
               { text: 'Mod management', link: '/en/guide/mods' },
+              { text: 'Mod profiles', link: '/en/guide/profiles' },
               { text: 'Multiplayer', link: '/en/guide/multiplayer' }
             ]
           },

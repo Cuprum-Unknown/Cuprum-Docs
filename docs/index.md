@@ -20,6 +20,9 @@ features:
   - title: 模组管理
     details: 模组导入、安装与配置档案。
     link: /guide/mods
+  - title: 模组档案
+    details: 复用内容库中的模组版本，切换不同的模组组合。
+    link: /guide/profiles
   - title: 联机
     details: 创建房间或通过房间码加入好友。
     link: /guide/multiplayer

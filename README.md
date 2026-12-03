@@ -1,6 +1,6 @@
 # Cuprum Docs
 
-Cuprum 的 VitePress 文档站原型。目前的栏目和页面用于预览导航，正文待补充。
+Cuprum 的中英双语 VitePress 用户文档站。正文以主程序当前源码为依据，发布版本可能与开发版本不同。
 
 ## 本地预览
 
