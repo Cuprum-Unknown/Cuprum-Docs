@@ -17,6 +17,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: '使用指南', link: '/guide/', activeMatch: '^/guide/' },
+          { text: '开发者文档', link: '/developer/' },
           { text: '常见问题', link: '/support/', activeMatch: '^/support/' },
           { text: '下载', link: releases }
         ],
@@ -28,6 +29,19 @@ export default defineConfig({
               { text: '模组管理', link: '/guide/mods' },
               { text: '模组档案', link: '/guide/profiles' },
               { text: '联机', link: '/guide/multiplayer' }
+            ]
+          },
+          {
+            text: '开发者文档',
+            items: [
+              { text: '快速开始', link: '/developer/' },
+              { text: 'Manifest 参考', link: '/developer/manifest' },
+              { text: '包布局', link: '/developer/layout' },
+              { text: '依赖与冲突', link: '/developer/dependencies' },
+              { text: 'Fork 与补丁', link: '/developer/forks' },
+              { text: '发布', link: '/developer/publishing' },
+              { text: '仓库规则', link: '/developer/policies' },
+              { text: 'Agent Skill 指南', link: '/developer/skill' }
             ]
           },
           {
@@ -53,6 +67,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Guide', link: '/en/guide/', activeMatch: '^/en/guide/' },
+          { text: 'Developer Documentation', link: '/en/developer/' },
           { text: 'FAQ', link: '/en/support/', activeMatch: '^/en/support/' },
           { text: 'Download', link: releases }
         ],
@@ -64,6 +79,19 @@ export default defineConfig({
               { text: 'Mod management', link: '/en/guide/mods' },
               { text: 'Mod profiles', link: '/en/guide/profiles' },
               { text: 'Multiplayer', link: '/en/guide/multiplayer' }
+            ]
+          },
+          {
+            text: 'Developer Documentation',
+            items: [
+              { text: 'Getting Started', link: '/en/developer/' },
+              { text: 'Manifest Reference', link: '/en/developer/manifest' },
+              { text: 'Package Layout', link: '/en/developer/layout' },
+              { text: 'Dependencies and Conflicts', link: '/en/developer/dependencies' },
+              { text: 'Forks and Patches', link: '/en/developer/forks' },
+              { text: 'Publishing', link: '/en/developer/publishing' },
+              { text: 'Repository Policies', link: '/en/developer/policies' },
+              { text: 'Agent Skill Guide', link: '/en/developer/skill' }
             ]
           },
           {
