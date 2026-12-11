@@ -52,9 +52,9 @@ description = """
 
 | 字段 | 用途 |
 | --- | --- |
-| `dependencies` | 安装时需要的其他包 |
+| `dependencies` | 所需 CUR 包或 Cuprum 虚拟依赖的版本约束 |
 | `fork_of` | Fork 的上游 ID 或 HTTPS 源码地址 |
-| `relations.provides` | 本包可以满足的精确上游依赖 |
+| `relations.provides` | 本包提供的精确上游 `cur:namespace/name@版本` |
 | `relations.conflicts` | 不允许同时启用的实际包 ID |
 
 见 [依赖与冲突](./dependencies.md) 和 [Fork 与补丁](./forks.md)。未定义的字段会被拒绝；下载链接、哈希和发布时间由发布工具写入索引，不放进 Manifest。

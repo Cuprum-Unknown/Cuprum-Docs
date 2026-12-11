@@ -24,6 +24,10 @@ python ../Cuprum-Store/cur/entry.py cuprum.toml inventory-fix.zip \
 
 Replace the example URL and timestamp with the real values. This validates the manifest and ZIP, calculates SHA-256 and prints a JSON entry. It doesn't upload files or change the index.
 
+::: warning Check client compatibility before publishing
+Older clients reject the entire index if it contains a range dependency. Wait for clients that support the [new dependency syntax](./dependencies.md) to roll out before submitting entries that use it to the public index.
+:::
+
 ## 3. Open a PR
 
 Fork [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store), open `cur/index.json` in your branch, and append the generated JSON object to the `releases` array (don't replace existing records). Commit the changes and open a PR against the upstream repository.

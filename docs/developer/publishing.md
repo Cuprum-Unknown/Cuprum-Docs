@@ -24,6 +24,10 @@ python ../Cuprum-Store/cur/entry.py cuprum.toml inventory-fix.zip \
 
 把示例 URL 和时间换成实际值。这个命令检查 Manifest、ZIP 并计算 SHA-256，将 JSON 输出到终端；它不会上传文件或修改索引。
 
+::: warning 发布前确认客户端兼容性
+旧客户端会拒绝含范围依赖的整个索引。等支持[新版依赖语法](./dependencies.md)的客户端完成铺开，再将使用新语法的条目提交到公共索引。
+:::
+
 ## 3. 提交 PR
 
 Fork [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store)，在自己的分支中打开 `cur/index.json`，把生成的 JSON 对象追加到 `releases` 数组（不是替换原有记录）。提交修改，并向原仓库发起 PR。

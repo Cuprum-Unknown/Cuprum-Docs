@@ -102,7 +102,7 @@ conflicts = ["cur:alice/inventory-fix"]
 If testing shows that both can coexist, omit conflicts as well. Never claim untested compatibility just to attract more installations.
 
 ::: tip
-If a release genuinely supports several exact upstream versions, list each one separately. CUR v1 does not support version ranges or wildcards.
+If a release genuinely supports several exact upstream versions, list each one separately. `provides` does not accept version ranges or wildcards; [dependency version requirements](./dependencies.md) apply only to `dependencies`.
 :::
 
 ## 5. What if the original isn't on CUR?
