@@ -1,27 +1,29 @@
-# 打包你的插件
+# 制作发布用的 ZIP
 
-如果你平时会让玩家把 DLL 放进 `BepInEx/plugins`，CUR 的 ZIP 结构应该很熟悉。把 ZIP 当成一个插件分发包，而不是整个游戏目录的备份。
+把编译好的插件和运行时需要的资源放进 ZIP。打开压缩包，第一层就应该能看到 `BepInEx` 文件夹。
 
-```text
-inventory-fix.zip
-├── LICENSE
-├── cuprum.toml
-└── BepInEx/
-    └── plugins/
-        └── InventoryFix/
-            └── InventoryFix.dll
-```
+## 按你的包类型选择文件
 
-其中 Manifest 可以省略；如果放进去，必须与项目 Manifest 一致。如果插件需要纹理、语言文件等资源，也可放在插件目录下。
+下面三行代表三个不同的 ZIP，每个示例只列出插件文件。
 
-## 不要打包这些东西
+| 包 | ZIP 中的文件路径 |
+| --- | --- |
+| Mod · 背包搜索 | `BepInEx/plugins/BagSearch/BagSearch.dll` |
+| Patch · 中文输入修复 | `BepInEx/plugins/BagSearchInputFix/BagSearchInputFix.dll` |
+| Fork · 背包搜索增强版 | `BepInEx/plugins/BagSearchPlus/BagSearchPlus.dll` |
 
-- 整个游戏目录、游戏原版 DLL 或无权分发的文件。
-- 你的本地配置、密钥、调试用私有数据。
-- `BepInEx/config` 下的默认配置和 `BepInEx/patchers` 下的预加载补丁：CUR v1 尚不支持这两种部署方式。
+补丁只带自己的 DLL。派生版要带齐自己运行所需的文件。如果需要纹理、翻译等资源，建议放在插件旁边，例如 `BepInEx/plugins/BagSearch/lang/zh-CN.json`。
 
-根目录可附带 README.md、LICENSE 或 LICENSE.txt。不允许符号链接、路径穿越和重复文件名（包括大小写冲突）。
+ZIP 根目录还可以放 `README.md`、`LICENSE`、`LICENSE.txt` 和 `cuprum.toml`。按许可证要求保留署名和许可文件。项目里的 `cuprum.toml` 用于投稿，可以不放进 ZIP。如果放进去，内容要与投稿时使用的文件一致。
 
-通常你不需要关心上限，不过特别大的资源包应注意：ZIP 最大 1 GiB，解包总量 2 GiB，单文件 512 MiB，最多 4096 个成员。
+## 上传前自查
 
-打包后运行 [发布工具](./publishing.md)，它会检查结构，避免让玩家拿到无法安装的 ZIP。CuprumBridge 的旧版特殊布局仅适用于该包。
+- 打开 ZIP 能直接看到 `BepInEx/plugins/`，其中至少有一个 DLL。外面没有多余的项目文件夹。
+- 没有打包游戏文件、个人配置、存档、密钥或无权分发的文件。
+- 没有放入 `BepInEx/config` 或 `BepInEx/patchers`。以普通插件运行的 Harmony 补丁可以发布，预加载补丁暂不支持。
+- 文件名没有重复，忽略大小写后也不重复。不要使用符号链接、绝对路径或 `..`。
+- 用干净的游戏副本测试 ZIP，只装你列出的前置模组。确认插件能加载，资源能正常显示，安装说明没有遗漏。
+
+大文件限制为 ZIP 最大 1 GiB，解压后总计最多 2 GiB，单文件最多 512 MiB，压缩包内的文件和目录合计最多 4096 项。
+
+检查完成后，[上传 ZIP 并投稿](./publishing.md)。

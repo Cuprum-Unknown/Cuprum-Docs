@@ -1,30 +1,45 @@
-# When your plugin needs another plugin
+# Dependencies and compatibility
 
-Suppose Inventory Fix requires a CUR package named Inventory API, and you've tested it with version 1.0.0. Add this inside `[package]`:
+Once you’ve chosen a category, tell Cuprum which mods players need. **Choosing `patch` doesn’t install the original automatically. Choosing `fork` doesn’t replace it automatically either.**
+
+| What you mean | Field | Section |
+| --- | --- | --- |
+| My plugin requires this package | `dependencies` | `[package]` |
+| Enabling both causes problems | `conflicts` | `[package.relations]` |
+| My edition satisfies other plugins’ requirements for the original | `provides` | `[package.relations]` |
+
+## Which versions do you support?
+
+Suppose you’re writing the [Chinese input patch](./forks.md#patch). Choose one of these forms based on what you’ve tested.
+
+| What you know | Dependency |
+| --- | --- |
+| You’ve only verified 1.0.0 | `cur:alice/bag-search@1.0.0` |
+| You support 1.x releases starting with 1.2.0 | `cur:alice/bag-search>=1.2.0,<2.0.0` |
+| Any version will work | `cur:alice/bag-search` |
+
+If you also need a library, include both requirements in one list. Players can enable the mods together only when all requirements are met.
 
 ```toml
-dependencies = ["cur:alice/inventory-api@1.0.0"]
+dependencies = [
+  "cur:alice/bag-search@1.0.0",
+  "cur:alice/text-tools>=1.2.0,<2.0.0",
+]
 ```
 
-When a player installs Inventory Fix, Cuprum can resolve and install the required package too, rather than asking the player to hunt down DLLs.
+Use `=`, `<`, `<=`, `>` or `>=` for comparisons. A comma means both conditions must hold. Write all three numbers in each version. Leave spaces out of each dependency string. Don’t combine `@` with comparisons. Wildcards, `^`, `~` and `||` aren’t supported.
 
-## Dependency version requirements
+## Can the mods coexist? Can one replace the other?
 
-A target in `dependencies` must be a valid `cur:namespace/name` or one of the two reserved names: `cuprum` or `cuprum-bridge-protocol`.
+Only declare `conflicts` if you’ve confirmed that enabling both mods causes problems. Use the other package’s CUR ID without a version. Similar features alone are no reason to declare a conflict.
 
-- `cur:alice/inventory-api`: any version.
-- `cur:alice/inventory-api@1.0.0`: only `1.0.0`.
-- `cur:alice/inventory-api>=1.0.0,<2.0.0`: at least `1.0.0` and below `2.0.0`.
+For `provides`, name an **exact version** of the original. List multiple tested versions separately. Ranges aren’t accepted here. Cuprum considers your edition for other mods’ dependencies only if the player explicitly installed it and has it enabled, or explicitly selects it now. See the [Fork compatibility example](./forks.md#compatibility).
 
-The comparison operators are `=`, `<`, `<=`, `>` and `>=`. Commas mean AND, and the entire dependency string must be free of whitespace. Wildcards, `^`, `~` and `||` are unsupported. Versions are three numeric components (`x.y.z`), each at most 4294967295, with no leading zeros, prerelease or build suffixes. Keep an exact `@` requirement if you have only tested one version.
+Each list accepts up to 64 distinct entries. Leave your own ID out of `conflicts` and `provides`.
 
-Cuprum uses Resolvo to choose only one version of each actual package and blocks the operation if no combination satisfies all dependencies. Install and profile records keep the actual selected package versions, not range expressions.
+## Requiring a Cuprum or Bridge protocol version
 
-## Cuprum and Bridge compatibility
-
-`cuprum` is the numeric release triplet of the running Cuprum app. `cuprum-bridge-protocol` is the Bridge protocol version compiled into that client, expressed as `major.minor.0`. Neither virtual dependency installs a package or takes its version from a profile, the Store index or actions configuration.
-
-A Bridge package can express its compatibility like this. Adjust the bounds to the app and protocol versions you have actually verified:
+Most authors can skip this section. If needed, you can specify the Cuprum versions or Bridge protocol versions that your plugin supports. The numbers below are examples.
 
 ```toml
 dependencies = [
@@ -33,25 +48,4 @@ dependencies = [
 ]
 ```
 
-Check the range against the protocol the target client actually supports, not the Bridge DLL package version. CUR resolution does not replace ZIP layout and DLL checks or runtime protocol compatibility checks.
-
-::: warning Publishing compatibility
-The strict parser in older clients rejects the entire index if an entry contains a range, not just the affected package. Do not publish entries using the new syntax to the public index before clients that support it have rolled out. For old clients, keep using `@` with an actual CUR package ID.
-:::
-
-## What if two plugins can't coexist?
-
-If two mods change the same mechanism and enabling both causes problems, declare a conflict:
-
-```toml
-[package.relations]
-conflicts = ["cur:bob/another-inventory-fix"]
-```
-
-Use the actual package ID without a version. Don't mark merely similar but compatible plugins as conflicting.
-
-## Compatible replacements
-
-`provides` still takes only exact `cur:namespace/name@version` strings, declaring a concrete upstream version for each alias. See [Forks and Patches](./forks.md). It never silently replaces the original when a player explicitly requests it. Only enabled, explicitly installed providers or providers explicitly requested in the current operation can satisfy aliases.
-
-Each dependency, provides and conflicts list allows up to 64 distinct entries; a package cannot provide or conflict with itself.
+These requirements only check compatibility with the player’s Cuprum installation. They won’t install Bridge. Write protocol 1.0 as `1.0.0`. Keep the Bridge plugin’s release number separate from the protocol version.

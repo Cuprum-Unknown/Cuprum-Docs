@@ -1,66 +1,31 @@
-# Bring your mod to CUR
+# Should I publish a Mod, a Patch, or a Fork?
 
-Already written a working BepInEx plugin for Casualties: Unknown? You're only a few steps away from making it available through CUR. You don't need to rewrite your plugin or create a custom installer.
+CUR (Cuprum User Repo) is Cuprum’s community mod directory. Choose a category based on what you ship. A **Mod** adds a feature, a **Patch** delivers a separate fix, and a **Fork** is a complete edition derived from another project.
 
-CUR (Cuprum User Repo) is a community package repository. You keep your code and release ZIPs in your own GitHub repository; Cuprum-Store records package metadata, while Cuprum downloads and installs the package into the player's chosen mod profile.
+Take Bag Search as an example. Pick the row closest to your project and follow the link for a complete example.
 
-## Your first release
+| What you built | What the player installs | Choose |
+| --- | --- | --- |
+| A search feature you wrote from scratch | Your search plugin | [Mod](./forks.md#mod) |
+| A separate plugin that fixes Chinese text input in Bag Search | Bag Search and your fix | [Patch](./forks.md#patch) |
+| A complete edition you built by changing the original source | Your edition. In this example, the player disables the original | [Fork](./forks.md#fork) |
 
-Let's imagine you're Alice, and you've written a little plugin called Inventory Fix. The names, URLs and timestamps throughout this guide are examples; replace them with your own.
+**Fixing the same bug can lead to either a Patch or a Fork.** Choose Patch when you ship an extra plugin that fixes the original. Choose Fork when you maintain and distribute your own edition of the original code.
 
-You'll need a working BepInEx plugin, a public GitHub repository, permission to redistribute the plugin, and Python 3.11 or newer.
+## Common questions
 
-### 1. Give your plugin an identity
+- **I’m fixing my own published mod.** Keep its package ID and [release a new version](./publishing.md#update).
+- **My mod requires a shared library.** It can still be a Mod. A library dependency alone doesn’t make it a Patch.
+- **My plugin fixes the game itself.** You can publish it as a Patch. Leave the game out of the CUR dependency list.
+- **I clicked Fork on GitHub.** What matters is what you ship. If you’re just proposing a change to the original author, you usually don’t need a separate package.
+- **My edition can run alongside the original.** It’s still a Fork. Coexistence and compatibility with other mods are separate questions.
 
-Create `cuprum.toml` in your project's root:
+## What to prepare
 
-```toml
-[package]
-id = "cur:alice/inventory-fix"
-version = "1.0.0"
-name = "Inventory Fix"
-category = "patch"
-source = "https://github.com/alice/inventory-fix"
-license = "MIT"
-```
+Players find your work in Cuprum and download the ZIP you publish.
 
-This file tells Cuprum what the plugin is, where it comes from and which version it represents. It does not change how your plugin runs. Choose your ID carefully: keep it even if the display name or maintainer changes.
+1. [Choose a complete example](./forks.md) and create `cuprum.toml` in your project. Give your work a name and version, and list what else players need.
+2. [Build the ZIP](./layout.md) with your compiled BepInEx plugin and its required resources.
+3. [Publish to CUR](./publishing.md) by uploading the ZIP to your GitHub Release and submitting the generated release record to Cuprum-Store.
 
-### 2. Package it
-
-Build your DLL as usual, then create a ZIP with this layout:
-
-```text
-inventory-fix.zip
-├── LICENSE
-├── cuprum.toml
-└── BepInEx/
-    └── plugins/
-        └── InventoryFix/
-            └── InventoryFix.dll
-```
-
-Don't wrap everything in an extra project directory. See [Package Layout](./layout.md).
-
-### 3. Upload and register
-
-Create a Release in your own GitHub repository and upload the ZIP. Use the Store's Python tool to generate an index entry. It checks the archive layout and calculates the SHA-256 digest.
-
-Follow the commands and PR walkthrough in [Publishing](./publishing.md).
-
-### 4. Wait for review
-
-Once the PR is reviewed and merged into the community index, players can find the package by refreshing CUR. For updates, publish a new version and add another entry.
-
-## Where to go next
-
-- [Manifest Reference](./manifest.md): what does each field mean?
-- [Package Layout](./layout.md): where do DLLs, resources and licenses go?
-- [Dependencies and Conflicts](./dependencies.md): what if my plugin needs another plugin?
-- [Forks and Patches](./forks.md): how do I distribute a fixed version of another mod?
-- [Repository Policies](./policies.md): how do updates and withdrawals work?
-- [Agent Skill](./skill.md): can an AI assistant help with the process?
-
-::: info Current scope
-CUR v1 distributes prebuilt plugins. Version ranges, Lua CLI, Developer Mode, development package storage, preloaded patchers, default configuration merging (including .pacnew), and local manifest-based installation are not supported yet.
-:::
+If you only have source code, compile the plugin and test it in the game first. CUR currently accepts plugins that run from `BepInEx/plugins`. Resource-only packs and preloader patchers aren’t supported.

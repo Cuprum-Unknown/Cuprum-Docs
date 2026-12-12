@@ -1,46 +1,57 @@
-# Publish your first package
+# Publish to CUR
 
-Once your [manifest](./manifest.md) and [ZIP](./layout.md) are ready, you can register the package. CUR doesn't host DLLs for you: your repository keeps the ZIP, and Cuprum-Store keeps the index.
+A release has two files. **Host the player’s ZIP on your GitHub Release and submit one JSON release record to Cuprum-Store.**
 
-## 1. Upload the ZIP
+Prepare [cuprum.toml](./manifest.md), the [plugin ZIP](./layout.md) and Python 3.11 or newer. Read the [submission rules](./policies.md). We’ll follow Alice as she publishes Bag Search 1.0.0. The steps are the same for all three package types.
 
-Create a GitHub Release in your own repository, for example with tag v1.0.0. Upload inventory-fix.zip as a release asset (not the automatically generated source ZIP). Note the actual asset URL and publication time in UTC.
+## 1. Upload the plugin
 
-## 2. Generate the entry
+Create a public Release in your GitHub project, attach `bag-search.zip` and publish it. Use the ZIP you built. GitHub’s automatic source archives usually lack the compiled plugin.
 
-Clone the Store next to your plugin project:
+Copy the ZIP asset’s direct download link. Note the actual Release publication time in UTC, down to the second, for example `2026-12-08T00:00:00Z`.
+
+## 2. Generate the release record
+
+Fork [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store) on GitHub. Forking this repository lets you submit changes and has no bearing on your package category.
+
+Run the following command from your mod project root, replacing `YOUR-GITHUB-NAME` with your GitHub username. If you already have your copy of Cuprum-Store next to your project, bring it up to date and skip the clone.
 
 ```sh
-git clone https://github.com/Cuprum-Unknown/Cuprum-Store.git ../Cuprum-Store
+git clone https://github.com/YOUR-GITHUB-NAME/Cuprum-Store.git ../Cuprum-Store
 ```
 
-From your plugin project's root, run:
+Stay in your mod project root. Substitute the actual ZIP filename, download link and publication time below. Use the exact ZIP you uploaded.
 
 ```sh
-python ../Cuprum-Store/cur/entry.py cuprum.toml inventory-fix.zip \
-  https://github.com/alice/inventory-fix/releases/download/v1.0.0/inventory-fix.zip \
-  2026-12-08T00:00:00Z
+python ../Cuprum-Store/cur/entry.py cuprum.toml bag-search.zip https://github.com/alice/bag-search/releases/download/v1.0.0/bag-search.zip 2026-12-08T00:00:00Z --output-root ../Cuprum-Store
 ```
 
-Replace the example URL and timestamp with the real values. This validates the manifest and ZIP, calculates SHA-256 and prints a JSON entry. It doesn't upload files or change the index.
+The command checks your package details and ZIP, writes a new file in your local Cuprum-Store copy and prints its path. Alice gets `cur/packages/alice/bag-search/1.0.0.json`. The tool doesn’t upload or commit anything.
 
-::: warning Check client compatibility before publishing
-Older clients reject the entire index if it contains a range dependency. Wait for clients that support the [new dependency syntax](./dependencies.md) to roll out before submitting entries that use it to the public index.
-:::
+## 3. Check and submit
 
-## 3. Open a PR
+Switch to Cuprum-Store and check the record and the files you’re about to submit.
 
-Fork [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store), open `cur/index.json` in your branch, and append the generated JSON object to the `releases` array (don't replace existing records). Commit the changes and open a PR against the upstream repository.
+```sh
+cd ../Cuprum-Store
+python cur/snapshot.py check
+git status --short --untracked-files=all
+```
 
-Automated checks validate the entry and new ZIP. After review and merge, players can find your package by refreshing CUR.
+Confirm that only this release’s JSON file needs to be submitted. Commit it, push it to your fork and open a pull request (PR) to Cuprum-Store. Leave out the ZIP and keep existing records and `cur/index.json` unchanged.
 
-## Something went wrong?
+Briefly explain what the plugin does and which versions you tested. For a Patch, name the required original. For a Fork, cover the upstream project, redistribution rights, changes and whether both editions can run together. After the PR is merged and published, players using a Cuprum version that supports CUR v2 can refresh the directory and search for your package.
 
-| Error mentions | What to check |
+## Publish an update {#update}
+
+Keep the package ID and choose a new version, for example `1.0.1` after `1.0.0`. Rebuild the ZIP, publish a new Release and submit the new JSON file. Even a description correction needs a new version. For serious problems, [request a withdrawal](./policies.md#withdraw).
+
+## Troubleshooting
+
+| Problem | What to check |
 | --- | --- |
-| package identity | Lowercase ID and three numeric version components |
-| ZIP member | DLLs under BepInEx/plugins |
-| embedded manifest | The ZIP's TOML matches your project |
-| hash | The hosted ZIP matches the file you hashed locally |
-
-To integrate preparation into CI, see `cur/templates/prepare-release.yml` in the Store. Add your own build and packaging steps. The template prepares artifacts; it doesn't automatically create a Release.
+| The output file already exists | Check whether you already published this version. The tool won’t overwrite a record |
+| Unsupported ZIP path | Open the archive and look for `BepInEx` at the top level |
+| Package details don’t match | Check for an outdated `cuprum.toml` in the ZIP |
+| Local checks pass but the PR download fails | Sign out of GitHub and check that the asset link still downloads the same ZIP |
+| Players can’t see the release | Confirm it was merged and published, then update Cuprum and refresh CUR. Older clients won’t see new submissions |

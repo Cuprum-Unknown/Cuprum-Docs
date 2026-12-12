@@ -1,127 +1,80 @@
-# Publishing fixes and forks
+# Three complete package examples
 
-Suppose Alice released Inventory Fix 1.0.0. It fixes an inventory display problem, but still has a bug. You're Bob, and you want to share your fix with other players.
+Choose one example and save it as `cuprum.toml` in your project root. The authors, packages, versions and URLs are fictional. Replace them with your details and the license that applies to your work.
 
-You could write an additional patch plugin, or modify the original source and release your own build. These approaches mean different things in CUR.
+## Mod · Publish a feature you wrote {#mod}
 
-## Should I choose patch or fork?
-
-| Your approach | Category | Relationship to the original |
-| --- | --- | --- |
-| Write a separate DLL that fixes the original | patch | Usually requires the original |
-| Modify the original source and build a replacement | fork | Usually does not need the original |
-| Continue development without promising old API compatibility | fork | May not be a compatible replacement |
-
-The category describes the package. CUR does not automatically infer dependencies, conflicts or compatibility from it, nor does it modify DLLs.
-
-## 1. Write a separate patch plugin
-
-Suppose you use Harmony to patch Inventory Fix. Your DLL still requires the original at runtime, so package only your DLL and declare a dependency:
+Alice wrote a plugin that lets players search for items by name. It runs on its own, so the only plugin she needs to ship is `BagSearch.dll`.
 
 ```toml
 [package]
-id = "cur:bob/inventory-hotfix"
+id = "cur:alice/bag-search"
 version = "1.0.0"
-name = "Inventory Fix Hotfix"
-category = "patch"
-source = "https://github.com/bob/inventory-hotfix"
+name = "Bag Search"
+category = "mod"
+source = "https://github.com/alice/bag-search"
 license = "MIT"
-dependencies = ["cur:alice/inventory-fix@1.0.0"]
+description = "Type an item name at the top of your inventory to filter the list."
 ```
 
-The installation looks like this:
+If your plugin needs a shared library, [add a dependency](./dependencies.md). Otherwise, you can go straight to [building the ZIP](./layout.md).
 
-```text
-Inventory Fix Hotfix
-    └── requires Inventory Fix 1.0.0
-```
+## Patch · Ship a separate fix {#patch}
 
-When a player installs your patch, Cuprum tries to resolve its dependency too. Do not bundle the original DLL again or declare the original as a conflict: your patch needs to coexist with it.
-
-CUR distributes and deploys plugins; the actual patch logic belongs in your DLL. Ordinary Harmony plugin patches are supported, but BepInEx preloaded patchers are not.
-
-## 2. Release a compatible replacement fork
-
-Alternatively, modify Alice's source and build a fixed Inventory Fix. You want players to choose between the original and your build, while allowing plugins that require original 1.0.0 to work with yours.
+Bob found that Bag Search 1.0.0 doesn’t accept Chinese input. His fix is a separate plugin that runs alongside the original. He ships only `BagSearchInputFix.dll` and lists the original in `dependencies`.
 
 ```toml
 [package]
-id = "cur:bob/inventory-fix"
-version = "2.0.0"
-name = "Inventory Fix Fork"
-category = "fork"
-fork_of = "cur:alice/inventory-fix"
-source = "https://github.com/bob/inventory-fix"
+id = "cur:bob/bag-search-input-fix"
+version = "1.0.0"
+name = "Bag Search Input Fix"
+category = "patch"
+source = "https://github.com/bob/bag-search-input-fix"
 license = "MIT"
+description = "Fixes Chinese input in the search box. Enable alongside Bag Search 1.0.0."
+dependencies = ["cur:alice/bag-search@1.0.0"]
+```
+
+Bob has tested only version 1.0.0, so he names that exact version. Leave the original DLL out of the ZIP and keep the original off the conflict list.
+
+If the original is available only on another platform, give its name, download link and tested version in the description. Tell players to install it first. CUR dependencies can’t be download URLs, so Cuprum can’t install this external dependency for them.
+
+## Fork · Maintain your own edition {#fork}
+
+Carol has permission to redistribute Alice’s code. She fixes Chinese input in the original project and adds a search by pinyin. Players only need Carol’s full edition. She chooses a separate package ID, credits Alice and explains her changes.
+
+```toml
+[package]
+id = "cur:carol/bag-search-plus"
+version = "2.0.0"
+name = "Bag Search Plus"
+category = "fork"
+fork_of = "cur:alice/bag-search"
+source = "https://github.com/carol/bag-search-plus"
+license = "MIT"
+description = "Based on Bag Search by Alice. Fixes Chinese input and adds pinyin search. Disable the original first."
 
 [package.relations]
-provides = ["cur:alice/inventory-fix@1.0.0"]
-conflicts = ["cur:alice/inventory-fix"]
+conflicts = ["cur:alice/bag-search"]
 ```
 
-Three fields are worth distinguishing:
+`source` points to Carol’s project and `fork_of` identifies the original. If the original has no CUR package, set `fork_of` to its HTTPS source URL, such as `"https://github.com/alice/bag-search"`. Remove any relations that refer to a nonexistent package ID.
 
-- `fork_of` records where your project came from. It is not a runtime dependency and does not automatically establish a replacement.
-- `provides` declares that your 2.0.0 release can satisfy an exact package dependency on original 1.0.0.
-- `conflicts` declares that the actual package IDs cannot be enabled together, regardless of version.
+### Can my Fork replace the original? {#compatibility}
 
-Your package is still Bob's 2.0.0, not an impersonation of Alice's 1.0.0. Both projects can evolve independently.
+Answer two separate questions.
 
-## 3. What happens when players install packages?
+1. **Can both editions run together?** In this example, the search boxes interfere with each other, so Carol declares a conflict. If yours can coexist, omit `conflicts`.
+2. **Do other mods that require the original work with your edition?** Leave out `provides` until you’ve tested this. Your edition starting successfully is only the first check.
 
-Suppose Charlie makes Inventory Overlay, which requires original Inventory Fix 1.0.0.
-
-```text
-Inventory Overlay
-    └── depends on cur:alice/inventory-fix@1.0.0
-
-Potential providers:
-    Alice / Inventory Fix 1.0.0 (actual package)
-    Bob   / Inventory Fix 2.0.0 (declared compatible provider)
-```
-
-| Player action or profile state | Cuprum's behaviour |
-| --- | --- |
-| Explicitly requests Alice's original | Matches only the original |
-| Installs Overlay with no selected fork and original available | Can select the original |
-| Bob's compatible fork is already enabled | The fork can satisfy Overlay's dependency |
-| Original unavailable, fork neither enabled nor explicitly requested | Resolution fails rather than silently installing the fork |
-| Requests the original with a conflicting fork enabled | A conflict requires changing the profile selection |
-
-This preserves player choice. Even if several forks claim compatibility, Cuprum will not silently substitute one for the original based solely on its provides declaration.
-
-## 4. What if my fork is no longer compatible?
-
-Suppose Bob rewrites Inventory Fix's API and older plugins no longer work. Keep the fork category, but remove the provides declaration. If the packages cannot coexist, keep conflicts:
+Suppose Carol tests mods that require the original 1.0.0 and confirms her edition meets their requirements. She can now replace the relations section above with the following.
 
 ```toml
 [package.relations]
-conflicts = ["cur:alice/inventory-fix"]
+conflicts = ["cur:alice/bag-search"]
+provides = ["cur:alice/bag-search@1.0.0"]
 ```
 
-If testing shows that both can coexist, omit conflicts as well. Never claim untested compatibility just to attract more installations.
+The two version numbers serve different purposes. Players install Carol’s **2.0.0**, which can satisfy a dependency on Alice’s **1.0.0**. When players explicitly choose the original, Cuprum will install it or report a conflict. It won’t silently substitute the Fork.
 
-::: tip
-If a release genuinely supports several exact upstream versions, list each one separately. `provides` does not accept version ranges or wildcards; [dependency version requirements](./dependencies.md) apply only to `dependencies`.
-:::
-
-## 5. What if the original isn't on CUR?
-
-Use the upstream public source URL as fork_of:
-
-```toml
-fork_of = "https://github.com/alice/inventory-fix"
-```
-
-This preserves attribution without creating an upstream CUR identity. Don't invent an upstream package ID or treat the URL itself as a CUR runtime dependency.
-
-## Before publishing
-
-- Choose your own stable package ID; never impersonate upstream.
-- Confirm redistribution permission, preserve attribution and describe your changes accurately.
-- Test exact dependency versions and runtime APIs before declaring compatibility.
-- Declare conflicts using actual package IDs when packages cannot coexist.
-- Include only plugins and resources you may redistribute; check the [package layout](./layout.md).
-- Follow the [publishing guide](./publishing.md) to generate your entry and submit a PR.
-
-CUR's dependency checks are not BepInEx runtime compatibility checks. Package names and provides do not automatically change plugin GUIDs, assembly names or APIs; developers must handle and test those themselves.
+Next, [check the package details](./manifest.md) or [build your ZIP](./layout.md).

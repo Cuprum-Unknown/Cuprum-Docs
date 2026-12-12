@@ -1,25 +1,23 @@
-# Let an AI assistant help with packaging
+# Prepare a submission with an AI assistant
 
-Unfamiliar with TOML or JSON? You don't have to learn to edit the community index by hand. CUR offers an Agent Skill that teaches compatible coding assistants our package format and how to use the existing Python publishing tool.
+Once you’ve [chosen a package type](./index.md), a coding assistant can help write `cuprum.toml`, check the ZIP and prepare your submission. You can also follow the [manual publishing guide](./publishing.md).
 
-## Getting started
+## Set up the tools
 
-Run this from your mod project (requires Node.js and npx):
+Use a coding assistant that supports Agent Skills. Install Node.js, npx and Python 3.11 or newer. Run the command below in your mod project and select your assistant when prompted.
 
 ```sh
 npx skills add Cuprum-Unknown/Cuprum-Skills --skill cur-developer
 ```
 
-Select your agent. The skill bundles the CUR v1 reference, manifest example and Python validation tools (Python 3.11+); you do not need to clone the Store beforehand. Your assistant still needs the current Cuprum-Store index when preparing a real submission.
+## Explain what you’re publishing
 
-Then, in your plugin project, ask something like:
+For the [Chinese input patch](./forks.md#patch), you could use this request.
 
-> Help me package this BepInEx plugin for CUR v1. Inspect the project, generate a manifest and validate the ZIP. Don't upload or publish anything.
+> I’m publishing a Patch that fixes Chinese input in Bag Search. Players need the original enabled alongside it. I’ve only tested cur:alice/bag-search@1.0.0. Inspect the project, prepare cuprum.toml, build the ZIP and check it. Leave the original DLL out of the ZIP. Ask me for missing details. Don’t upload or submit anything yet.
 
-If the ZIP is already hosted, give it the actual release URL and publication time and ask it to generate the entry and prepare a PR.
+For a Fork, include the original project URL, redistribution terms, changes and coexistence test results. Ask the assistant to omit `provides` unless you’ve verified compatibility with mods that require the original.
 
-## What can it do?
+## Prepare the submission after uploading
 
-Initialize a package, fill in the manifest, check the DLL and ZIP layout, prepare publication, generate index entries, and prepare fork or withdrawal changes. It should use the Python tool rather than inventing CUR CLI commands.
-
-It cannot replace your judgement: verify licensing, identity, version, compatibility and release addresses before submitting. AI is completely optional; the [manual publishing guide](./publishing.md) always works.
+Give the assistant the actual Release asset link and UTC publication time. Ask it to follow the current Cuprum-Store instructions to generate and check the record. Review the package ID, version, license, dependencies and ZIP contents. Check that the PR adds only the new release record.

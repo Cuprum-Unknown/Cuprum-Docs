@@ -1,60 +1,45 @@
-# 认识 cuprum.toml
+# 填写 cuprum.toml
 
-Manifest 就是随你的项目维护的一份包说明。你可以从下面这个最小示例开始，不需要把所有可选字段都写上。
+第一次发布，先复制一份 [Mod、Patch 或 Fork 示例](./forks.md)。下面这张表可以帮你把示例改成自己的包。所有基本信息都放在 `[package]` 下。
 
-```toml
-[package]
-id = "cur:alice/inventory-fix"
-version = "1.0.0"
-name = "Inventory Fix"
-category = "patch"
-source = "https://github.com/alice/inventory-fix"
-license = "MIT"
-```
+## 必填信息
 
-## 基本信息
-
-| 字段 | 作用 | 示例 |
+| 字段 | 填什么 | 例子 |
 | --- | --- | --- |
-| `id` | 包的长期身份，不是显示名称 | `cur:alice/inventory-fix` |
-| `version` | 当前发布版本 | `1.0.0` |
-| `name` | 玩家看到的名称 | Inventory Fix |
-| `category` | 包的类型 | `mod`、`patch`、`fork` |
-| `source` | 源码地址 | GitHub 仓库的 HTTPS URL |
-| `license` | 分发许可证 | MIT |
+| `id` | 给包取一个长期使用的唯一标识，格式为 `cur:作者或团队/包名` | `cur:alice/bag-search` |
+| `name` | 玩家在列表里看到的名称，可以用中文 | `背包搜索` |
+| `version` | 你这次发布的版本 | `1.0.0` |
+| `category` | 小写的包类型 | `mod`、`patch` 或 `fork` |
+| `source` | 你维护这个项目的源码地址 | `https://github.com/alice/bag-search` |
+| `license` | 实际允许你分发这些文件的许可证 | `MIT` |
+| `fork_of` | **仅 Fork 必填**。原版的 CUR ID 或 HTTPS 源码地址 | `cur:alice/bag-search` |
 
-以上六项都必填。ID 的命名空间和名称分别允许 1–48 个小写 ASCII 字母、数字及内部连字符。版本必须是三个无前导零的数字（每段不超过 4294967295）。名称、许可证不得为空或含控制字符，最多 128 UTF-8 字节，不留首尾空白。来源地址不能带凭据、非默认端口、查询参数或片段。
+给包改显示名称或更换维护者时，保留原来的 `id`。如果要独立发布另一个项目的派生版，给自己的版本选一个新 ID。
 
-普通插件用 `mod`，修复插件可用 `patch`，直接维护另一个项目的派生版本用 `fork` 并补充 `fork_of`。
+## 写给玩家看的介绍
 
-## 写一段玩家能看懂的介绍
-
-在 `[package]` 内加入：
+`description` 可选。建议先写玩家能用它做什么，再写使用方法、前置要求和已知限制。下面的内容放在 `[package]` 中，替换示例原有的 `description`。
 
 ```toml
 description = """
-# Inventory Fix
+在背包顶部输入物品名称，列表会只显示匹配的物品。
 
-修复背包中物品显示异常的问题。
-
-- 不改变存档格式
-- 无需额外配置
+- 清空搜索框即可显示全部物品。
+- 目前只支持按名称搜索，不能搜索物品说明。
 """
 ```
 
-介绍支持标题、列表、强调、引用、代码、链接和图片。使用普通 Markdown，不要写 HTML、JavaScript 或 CSS。最多 16 KiB UTF-8，除换行和制表符外不允许控制字符。链接只打开 HTTPS；图片暂时仅支持 GitHub raw 上的 PNG（2 MiB、2048×2048 以内），玩家点击后加载。
+可以用 Markdown 写标题、列表、强调、引用、代码和 HTTPS 链接。介绍最多 16 KiB。图片请使用 `raw.githubusercontent.com` 上的 PNG 直链，每张不超过 2 MiB 和 2048 × 2048 像素。玩家点开后才会加载图片，所以请把必要步骤写在正文里。
 
-::: warning 兼容性
-旧客户端不认识 description。等支持它的客户端发布后，再将含此字段的条目提交到正式索引。
-:::
+## 哪些字段可以省略？
 
-## 其他可选字段
+没有前置模组、冲突或替代关系，就不必写对应字段。需要时，把 `dependencies` 放在 `[package]` 下，把 `provides` 和 `conflicts` 放在单独的 `[package.relations]` 下。详见[依赖与兼容性](./dependencies.md)。
 
-| 字段 | 用途 |
-| --- | --- |
-| `dependencies` | 所需 CUR 包或 Cuprum 虚拟依赖的版本约束 |
-| `fork_of` | Fork 的上游 ID 或 HTTPS 源码地址 |
-| `relations.provides` | 本包提供的精确上游 `cur:namespace/name@版本` |
-| `relations.conflicts` | 不允许同时启用的实际包 ID |
+下载地址和发布时间在[发布时](./publishing.md)填写。不要把它们或其他自定义字段加入 `cuprum.toml`。
 
-见 [依赖与冲突](./dependencies.md) 和 [Fork 与补丁](./forks.md)。未定义的字段会被拒绝；下载链接、哈希和发布时间由发布工具写入索引，不放进 Manifest。
+## 格式检查
+
+- ID 的两段各用 1–48 个小写英文字母、数字或连字符。连字符不能在开头或结尾。
+- 版本用三段数字，不加前导零。写 `1.0.0`，不要写 `v1.0`、`1.0.0-beta` 或 `1.0.0+build`。
+- 名称和许可证不能为空，首尾不留空格，每项最多 128 个 UTF-8 字节。
+- 源码地址使用 HTTPS，去掉账号、密码、端口、查询参数和页内锚点。

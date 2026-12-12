@@ -1,70 +1,31 @@
-# 把你的 Mod 带到 CUR
+# 我要发布 Mod、Patch 还是 Fork？
 
-如果你已经做了一个能在 Casualties: Unknown 里运行的 BepInEx 插件，那么你离发布到 CUR 其实只差几步。不需要重写插件，也不需要为 Cuprum 专门写一套安装程序。
+CUR（Cuprum User Repo）是 Cuprum 的社区模组目录。投稿时，先看你要交给玩家的是**自己的模组（Mod）**、**额外的修复插件（Patch）**，还是**从原项目派生的完整版本（Fork）**。
 
-CUR（Cuprum User Repo）是一个社区软件包仓库：你仍然在自己的 GitHub 仓库维护代码和发布 ZIP，Cuprum-Store 只收藏包的信息，Cuprum 则负责把它下载、安装到玩家选择的模组档案中。
+以「背包搜索」为例，选出最像你项目的那一行，点击类型就能看到完整示例。
 
-## 第一次发布
+| 你做了什么 | 玩家要装什么 | 选哪种类型 |
+| --- | --- | --- |
+| 从头写了背包搜索功能 | 你的搜索插件 | [Mod · 普通模组](./forks.md#mod) |
+| 另写一个插件，修复原版搜索框的中文输入问题 | 原版搜索插件和你的补丁 | [Patch · 补丁](./forks.md#patch) |
+| 修改原版源码，发布一个自带修复的完整版本 | 只装派生版，停用原版 | [Fork · 派生版](./forks.md#fork) |
 
-我们假设你叫 Alice，写了一个修复背包问题的小插件 Inventory Fix。以下所有名字、地址和时间都是示例，请替换成自己的实际信息。
+**修复同一个 bug，也可能选不同的类型。** 如果玩家需要同时启用原版和你的修复插件，选 Patch。如果你改了原版代码，自己维护并分发完整版本，选 Fork。
 
-你需要：
+## 还有几种容易混淆的情况
 
-- 一个已经能正常运行的 BepInEx 插件。
-- 一个公开 GitHub 仓库，以及允许分发插件的许可证。
-- Python 3.11 或更新版本。
+- **我在修复自己发布的模组。** 沿用原来的包 ID，[发布新版本](./publishing.md#update) 即可。
+- **我的模组需要一个公共库。** 仍可选 Mod。依赖公共库不会让你的作品变成补丁。
+- **我修复的是游戏本身。** 单独分发修复插件可以选 Patch。游戏本身不用填进依赖列表。
+- **我点过 GitHub 的 Fork 按钮。** 如果只是向原作者提交修改，通常无需单独发包。
+- **我的派生版能和原版一起用。** 仍选 Fork。能否共存、能否替代原版要分别判断。
 
-### 1. 给插件一张身份证
+## 选好以后，准备发布
 
-在项目根目录建立 `cuprum.toml`：
+玩家从 Cuprum 找到你的作品，下载的是你自己发布的 ZIP。
 
-```toml
-[package]
-id = "cur:alice/inventory-fix"
-version = "1.0.0"
-name = "Inventory Fix"
-category = "patch"
-source = "https://github.com/alice/inventory-fix"
-license = "MIT"
-```
+1. [选一份完整示例](./forks.md)，在项目里写好 `cuprum.toml`，说明作品名称、版本和玩家还需要安装什么。
+2. [制作 ZIP](./layout.md)，放入编译好的 BepInEx 插件和必要资源。
+3. [发布到 CUR](./publishing.md)，把 ZIP 上传到自己的 GitHub Release，再把生成的发布记录提交到 Cuprum-Store。
 
-这个文件告诉 Cuprum 你的插件叫什么、来自哪里、是哪个版本。它不会改变插件运行方式。尤其要选好 `id`：以后即使插件改名或换维护者，也应尽量保留这个 ID。
-
-### 2. 打包
-
-用原来的方式编译 DLL，然后按以下结构制作 ZIP：
-
-```text
-inventory-fix.zip
-├── LICENSE
-├── cuprum.toml
-└── BepInEx/
-    └── plugins/
-        └── InventoryFix/
-            └── InventoryFix.dll
-```
-
-不要在 ZIP 外面再套一层项目文件夹。具体要求见 [包布局](./layout.md)。
-
-### 3. 上传 ZIP 并登记
-
-在你自己的 GitHub 仓库创建 Release，上传刚才的 ZIP。然后使用 Store 的 Python 工具生成索引条目。它会检查文件结构并计算 SHA-256。
-
-完整命令和提交 PR 的步骤见 [发布指南](./publishing.md)。
-
-### 4. 等待审核
-
-PR 通过审核并合入社区索引后，用户刷新 CUR 即可找到你的包。以后更新插件时，发布新版本并添加新的索引条目即可。
-
-## 我想进一步了解……
-
-- [Manifest 参考](./manifest.md)：每个字段究竟是什么意思？
-- [包布局](./layout.md)：资源、DLL 和许可证放哪里？
-- [依赖与冲突](./dependencies.md)：我的插件需要另一个插件怎么办？
-- [Fork 与补丁](./forks.md)：如何发布其他 Mod 的修复版？
-- [仓库规则](./policies.md)：如何更新、撤销和维护已发布的包？
-- [Agent Skill](./skill.md)：如何让 AI 助手帮我完成这些工作？
-
-::: info 目前的范围
-CUR v1 面向已经编译好的插件包。版本范围、Lua CLI、Developer Mode、开发包存储、预加载 patchers、默认配置合并（含 .pacnew）和通过本地 Manifest 安装都尚未支持。
-:::
+如果你手上只有源代码，先编译并在游戏中测试。CUR 目前接收能放进 `BepInEx/plugins` 的插件，单独的素材包和预加载补丁暂不适用。

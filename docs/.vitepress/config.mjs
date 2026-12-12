@@ -34,14 +34,14 @@ export default defineConfig({
           {
             text: '开发者文档',
             items: [
-              { text: '快速开始', link: '/developer/' },
-              { text: 'Manifest 参考', link: '/developer/manifest' },
-              { text: '包布局', link: '/developer/layout' },
-              { text: '依赖与冲突', link: '/developer/dependencies' },
-              { text: 'Fork 与补丁', link: '/developer/forks' },
-              { text: '发布', link: '/developer/publishing' },
-              { text: '仓库规则', link: '/developer/policies' },
-              { text: 'Agent Skill 指南', link: '/developer/skill' }
+              { text: '选择包类型', link: '/developer/' },
+              { text: 'Mod、Patch 与 Fork 示例', link: '/developer/forks' },
+              { text: '填写 cuprum.toml', link: '/developer/manifest' },
+              { text: '依赖与兼容性', link: '/developer/dependencies' },
+              { text: '制作 ZIP', link: '/developer/layout' },
+              { text: '发布到 CUR', link: '/developer/publishing' },
+              { text: '投稿规则与撤销', link: '/developer/policies' },
+              { text: '用 AI 助手准备投稿', link: '/developer/skill' }
             ]
           },
           {
@@ -84,14 +84,14 @@ export default defineConfig({
           {
             text: 'Developer Documentation',
             items: [
-              { text: 'Getting Started', link: '/en/developer/' },
-              { text: 'Manifest Reference', link: '/en/developer/manifest' },
-              { text: 'Package Layout', link: '/en/developer/layout' },
-              { text: 'Dependencies and Conflicts', link: '/en/developer/dependencies' },
-              { text: 'Forks and Patches', link: '/en/developer/forks' },
-              { text: 'Publishing', link: '/en/developer/publishing' },
-              { text: 'Repository Policies', link: '/en/developer/policies' },
-              { text: 'Agent Skill Guide', link: '/en/developer/skill' }
+              { text: 'Choose a package type', link: '/en/developer/' },
+              { text: 'Mod, Patch and Fork examples', link: '/en/developer/forks' },
+              { text: 'Fill in cuprum.toml', link: '/en/developer/manifest' },
+              { text: 'Dependencies and compatibility', link: '/en/developer/dependencies' },
+              { text: 'Build the ZIP', link: '/en/developer/layout' },
+              { text: 'Publish to CUR', link: '/en/developer/publishing' },
+              { text: 'Rules and withdrawals', link: '/en/developer/policies' },
+              { text: 'Using an AI assistant', link: '/en/developer/skill' }
             ]
           },
           {

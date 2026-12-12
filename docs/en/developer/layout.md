@@ -1,27 +1,29 @@
-# Package your plugin
+# Build the release ZIP
 
-If you normally tell players to copy a DLL into `BepInEx/plugins`, the CUR ZIP layout should look familiar. Think of it as a plugin distribution, not a backup of the entire game.
+Include the compiled plugin and the resources it needs to run. When you open the ZIP, you should see the `BepInEx` folder at the top level.
 
-```text
-inventory-fix.zip
-├── LICENSE
-├── cuprum.toml
-└── BepInEx/
-    └── plugins/
-        └── InventoryFix/
-            └── InventoryFix.dll
-```
+## Pick the files for your package
 
-The embedded manifest is optional; if included, it must match the project manifest. Textures, translations and other plugin resources can live alongside the DLL.
+Each row represents a separate ZIP and shows just the plugin file.
 
-## Leave these out
+| Package | Path inside the ZIP |
+| --- | --- |
+| Mod · Bag Search | `BepInEx/plugins/BagSearch/BagSearch.dll` |
+| Patch · Chinese input fix | `BepInEx/plugins/BagSearchInputFix/BagSearchInputFix.dll` |
+| Fork · Bag Search Plus | `BepInEx/plugins/BagSearchPlus/BagSearchPlus.dll` |
 
-- The entire game, original game DLLs, or files you aren't allowed to redistribute.
-- Local settings, secrets and private debug data.
-- Default files under `BepInEx/config` and preloaded patchers under `BepInEx/patchers`: CUR v1 does not deploy these yet.
+A Patch ships its own DLL. A Fork should include everything its edition needs to run. Put textures, translations and other resources next to the plugin, for example at `BepInEx/plugins/BagSearch/lang/zh-CN.json`.
 
-The archive root may contain README.md, LICENSE or LICENSE.txt. Symlinks, traversal paths and duplicate names (including case collisions) are not allowed.
+The ZIP root can also contain `README.md`, `LICENSE`, `LICENSE.txt` and `cuprum.toml`. Include the credits and license files required by the license. You’ll need your project’s `cuprum.toml` for submission. Including it in the ZIP is optional. If you do, its contents must match the one you submit.
 
-Most plugins won't need to worry about the limits: 1 GiB compressed, 2 GiB expanded, 512 MiB per file and 4096 archive members.
+## Check before uploading
 
-Run the [publishing tool](./publishing.md) to check the archive before distributing it. CuprumBridge's legacy layout is reserved for that package.
+- The archive opens directly to `BepInEx/plugins/` with at least one DLL inside. There’s no outer project folder.
+- Leave out game files, personal settings, saves, secrets and anything you lack permission to distribute.
+- Leave out `BepInEx/config` and `BepInEx/patchers`. Harmony patches that run as regular plugins are supported. Preloader patchers aren’t.
+- Make sure filenames are unique even when ignoring case. Avoid symbolic links, absolute paths and `..`.
+- Test the ZIP on a clean copy of the game with only the listed prerequisites. Check that the plugin loads, its resources appear and the installation instructions cover every step.
+
+The ZIP can be up to 1 GiB, with up to 2 GiB extracted, 512 MiB per file and 4096 files and directories combined.
+
+Once the ZIP is ready, [upload it and submit your package](./publishing.md).

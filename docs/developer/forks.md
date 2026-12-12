@@ -1,127 +1,80 @@
-# 发布修复版或 Fork
+# 三种包的完整示例
 
-假设 Alice 发布了 Inventory Fix 1.0.0，它能修复背包显示问题，但还有一个 bug。你是 Bob，想修好这个问题并将成果分享给其他玩家。
+选下面一份，保存为项目根目录的 `cuprum.toml`。示例中的作者、包名、版本和地址都是虚构的。请换成自己的信息，并填写实际许可证。
 
-你可以编写一个额外的补丁插件，也可以修改原项目源码后发布自己的版本。这两种做法在 CUR 中有不同的含义。
+## Mod · 发布自己的功能 {#mod}
 
-## 我应该选择 patch 还是 fork？
-
-| 你的做法 | 包类型 | 与原版的关系 |
-| --- | --- | --- |
-| 编写独立 DLL，修正原版的行为 | patch | 通常需要原版 |
-| 修改原版源码，编译自己的替代版 | fork | 通常不需要原版 |
-| 基于原版继续开发，但不承诺兼容旧接口 | fork | 不一定能够替代原版 |
-
-包类型只是对包性质的说明。CUR 不会因为你填写了 patch 或 fork 就自动推断依赖、冲突、兼容性或修改任何 DLL。
-
-## 1. 编写独立的修复插件
-
-假如你使用 Harmony 给 Inventory Fix 打补丁。你的 DLL 仍然需要原版才能运行，因此只打包自己的 DLL，并声明对原版的依赖：
+Alice 写了一个让玩家按名称查找物品的插件。它能独立运行，ZIP 里只需要放她自己的 `BagSearch.dll`。
 
 ```toml
 [package]
-id = "cur:bob/inventory-hotfix"
+id = "cur:alice/bag-search"
 version = "1.0.0"
-name = "Inventory Fix Hotfix"
-category = "patch"
-source = "https://github.com/bob/inventory-hotfix"
+name = "Bag Search"
+category = "mod"
+source = "https://github.com/alice/bag-search"
 license = "MIT"
-dependencies = ["cur:alice/inventory-fix@1.0.0"]
+description = "在背包顶部输入物品名称，快速筛选物品。"
 ```
 
-安装结果类似这样：
+如果你的插件还需要公共库，给它[添加依赖](./dependencies.md)。如果没有其他要求，可以直接[打包](./layout.md)。
 
-```text
-Inventory Fix Hotfix
-    └── 需要 Inventory Fix 1.0.0
-```
+## Patch · 给原版加一个修复插件 {#patch}
 
-当玩家安装你的补丁时，Cuprum 会尝试一起解决原版依赖。不要把原版 DLL 再放进自己的 ZIP，也不要把原版列为冲突，因为这个补丁需要与原版共存。
-
-CUR 只负责分发和部署插件；真正的补丁逻辑仍由你的 DLL 实现。当前支持普通插件形式的 Harmony 补丁，不支持 BepInEx 的预加载 patchers。
-
-## 2. 发布可以替代原版的 Fork
-
-另一种办法是修改 Alice 的源码，编译出修复后的 Inventory Fix。你希望玩家可以二选一，而且依赖原版 1.0.0 的其他插件也能在你的版本上运行。
+Bob 发现 Bag Search 1.0.0 无法输入中文。他另写了一个插件，必须和原版一起启用。Bob 只分发 `BagSearchInputFix.dll`，通过 `dependencies` 告诉 Cuprum 玩家还需要原版。
 
 ```toml
 [package]
-id = "cur:bob/inventory-fix"
-version = "2.0.0"
-name = "Inventory Fix Fork"
-category = "fork"
-fork_of = "cur:alice/inventory-fix"
-source = "https://github.com/bob/inventory-fix"
+id = "cur:bob/bag-search-input-fix"
+version = "1.0.0"
+name = "Bag Search Input Fix"
+category = "patch"
+source = "https://github.com/bob/bag-search-input-fix"
 license = "MIT"
+description = "修复搜索框无法输入中文的问题。请与 Bag Search 1.0.0 一起启用。"
+dependencies = ["cur:alice/bag-search@1.0.0"]
+```
+
+Bob 只测试过原版 1.0.0，所以写明这个版本。不要把原版 DLL 再装进补丁 ZIP，也不要把原版列为冲突。
+
+如果原版只在其他平台发布，请在介绍中写清原版名称、下载地址和测试过的版本，提醒玩家先安装。下载链接不能写进 `dependencies`，Cuprum 也无法替玩家自动安装这个外部依赖。
+
+## Fork · 维护自己的派生版 {#fork}
+
+Carol 获得了再分发许可，直接在 Alice 的代码里修好中文输入，还加了拼音搜索。玩家安装 Carol 的完整版本即可。她给项目取了独立的包 ID，保留上游署名，并说明改了什么。
+
+```toml
+[package]
+id = "cur:carol/bag-search-plus"
+version = "2.0.0"
+name = "Bag Search Plus"
+category = "fork"
+fork_of = "cur:alice/bag-search"
+source = "https://github.com/carol/bag-search-plus"
+license = "MIT"
+description = "基于 Alice 的 Bag Search，修复中文输入并增加拼音搜索。请先停用原版。"
 
 [package.relations]
-provides = ["cur:alice/inventory-fix@1.0.0"]
-conflicts = ["cur:alice/inventory-fix"]
+conflicts = ["cur:alice/bag-search"]
 ```
 
-这里有三个容易混淆的字段：
+`source` 指向 Carol 的项目，`fork_of` 指向原版。原版没有 CUR 包时，把 `fork_of` 换成上游的 HTTPS 源码地址，例如 `"https://github.com/alice/bag-search"`，并删去引用不存在的包 ID 的关系声明。
 
-- `fork_of` 说明你的项目从哪里派生。它不是运行时依赖，也不自动建立替代关系。
-- `provides` 声明你的 2.0.0 版本能够满足对原版 1.0.0 的精确包依赖。
-- `conflicts` 声明两个实际包不能同时启用，不限于某一个版本。
+### 我的 Fork 能替代原版吗？ {#compatibility}
 
-注意这不是把自己的版本伪装成 1.0.0：你的包依然是 Bob 的 2.0.0，两个项目可以独立演进。
+分两步判断。
 
-## 3. 玩家安装时会发生什么？
+1. **能与原版同时启用吗？** 上例中两个搜索框会互相干扰，所以写了 `conflicts`。如果能共存，删去这一行。
+2. **依赖原版的其他模组，用你的版本也能正常工作吗？** 如果还没验证，先不写 `provides`。能自己运行并不足以证明兼容。
 
-再假设 Charlie 开发了一个插件 Inventory Overlay，需要原版 Inventory Fix 1.0.0。
-
-```text
-Inventory Overlay
-    └── 依赖 cur:alice/inventory-fix@1.0.0
-
-可用提供者：
-    Alice / Inventory Fix 1.0.0（真实包）
-    Bob   / Inventory Fix 2.0.0（声明兼容提供）
-```
-
-| 玩家当前的操作或档案状态 | Cuprum 的处理 |
-| --- | --- |
-| 明确请求安装 Alice 的原版 | 只匹配原版，不自动选择 Bob 的 Fork |
-| 安装 Overlay，档案中没有选定 Fork，原版可用 | 可以正常选择原版满足依赖 |
-| 档案中已启用 Bob 的兼容 Fork | Fork 可以满足 Overlay 的依赖 |
-| 原版不可用，Fork 未启用且未被明确请求 | 不会偷偷安装 Fork 来代替原版；依赖求解会失败 |
-| 已启用声明冲突的 Fork，又请求安装原版 | 产生冲突，需要调整档案选择 |
-
-这样设计，是为了让玩家拥有选择权。即使仓库中出现多个声称兼容的 Fork，Cuprum 也不会仅凭提供声明擅自选一个替换原版。
-
-## 4. 如果 Fork 已经不兼容原版呢？
-
-假如 Bob 重写了 Inventory Fix 的接口，旧插件无法继续运行。此时仍然可以用 fork 类型，但应移除 provides 声明。如果两者也不能共存，则保留 conflicts。
+假设 Carol 又测试了几个需要原版 1.0.0 的模组，确认自己的版本可以满足它们对原版的要求。此时把上例末尾的关系段换成下面这段。
 
 ```toml
 [package.relations]
-conflicts = ["cur:alice/inventory-fix"]
+conflicts = ["cur:alice/bag-search"]
+provides = ["cur:alice/bag-search@1.0.0"]
 ```
 
-如果经过测试可以共存，冲突也可以不声明。不要为了增加安装量而声明未经验证的兼容性。
+两个版本号各有用途。玩家安装的是 Carol 的 **2.0.0**，它可以满足其他模组对 Alice 的 **1.0.0** 的要求。玩家明确选择原版时，Cuprum 仍会安装原版或提示冲突，不会自行换成 Fork。
 
-::: tip
-如果某一版本确实兼容原版的多个精确版本，可以分别填写这些版本。`provides` 不接受版本范围或通配符；[依赖的版本约束](./dependencies.md)只用于 `dependencies`。
-:::
-
-## 5. 原版没有发布到 CUR 怎么办？
-
-使用上游公开源码地址作为 fork_of：
-
-```toml
-fork_of = "https://github.com/alice/inventory-fix"
-```
-
-这能够保留项目来源，但不会自动创建上游的 CUR 包 ID。不要编造一个不存在的上游包身份，也不要认为该 URL 本身能够成为 CUR 的运行时依赖。
-
-## 发布前检查
-
-- 选择自己的稳定包 ID，不冒用上游身份。
-- 确认许可证允许再分发，保留署名，并如实说明修改内容。
-- 测试实际依赖的版本和运行接口；需要兼容声明时，使用精确版本。
-- 如果无法共存，明确声明真实包 ID 的 conflicts。
-- 仅打包自己有权分发的插件和资源，按 [包布局](./layout.md) 检查 ZIP。
-- 按 [发布指南](./publishing.md) 生成条目并提交 PR。
-
-CUR 的依赖检查不等于 BepInEx 的运行时兼容性验证。包名和 provides 不会自动修改插件 GUID、程序集名称或 API；这些仍然需要开发者自行处理和测试。
+下一步可以[核对包信息](./manifest.md)，或直接[制作 ZIP](./layout.md)。

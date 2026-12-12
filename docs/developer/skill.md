@@ -1,25 +1,23 @@
-# 让 AI 助手帮你打包
+# 用 AI 助手准备投稿
 
-不熟悉 TOML 或 JSON？你不必先学会手动编辑社区索引。CUR 提供了一个 Agent Skill，让支持 Agent Skills 的编程助手理解我们的包格式，并调用现有 Python 发布工具。
+如果你已经[选好包类型](./index.md)，可以让编程助手帮你写 `cuprum.toml`、检查 ZIP 和准备投稿。也可以直接按[手动发布指南](./publishing.md)完成。
 
-## 怎么用
+## 准备工具
 
-在你的模组项目目录中运行（需要 Node.js 和 npx）：
+使用支持 Agent Skills 的编程助手，并安装 Node.js、npx 和 Python 3.11 或更高版本。在模组项目目录运行下面的命令，按提示选择助手。
 
 ```sh
 npx skills add Cuprum-Unknown/Cuprum-Skills --skill cur-developer
 ```
 
-选择你正在使用的 Agent 即可。Skill 自带 CUR v1 规范、Manifest 示例和 Python 校验工具（需要 Python 3.11+），不必先克隆 Store。准备正式投稿时，助手仍需要访问最新的 Cuprum-Store 索引。
+## 告诉助手你要发布什么
 
-然后在你的插件项目中告诉助手：
+以[中文输入补丁](./forks.md#patch)为例，可以这样交代。
 
-> 帮我把这个 BepInEx 插件打包成 CUR v1 包。先检查现有项目，生成 Manifest 并验证 ZIP；不要上传或发布。
+> 我要发布一个 Patch，修复 Bag Search 的中文输入问题。玩家需要同时启用原版，我只测试过 cur:alice/bag-search@1.0.0。请检查项目，准备 cuprum.toml，打包并检查 ZIP。不要把原版 DLL 放进 ZIP。缺少的信息先问我，暂时不要上传或提交。
 
-如果你已经上传了 ZIP，可以让它使用实际发布链接及时间生成索引条目，准备 PR。
+如果是 Fork，请补充原项目地址、授权情况、修改内容和共存测试结果。没有验证过替代兼容性时，要求助手留空 `provides`。
 
-## 它能做什么？
+## 上传后再准备投稿
 
-初始化包、填写 Manifest、检查 DLL 和 ZIP 布局、准备发布、生成索引条目，以及准备 Fork 或撤销的修改。它应使用 Python 工具，不应编造不存在的 CUR CLI 命令。
-
-它不能代替你的判断：请确认许可证、包身份、版本、兼容性和实际发布地址后再提交。无需使用 AI 才能发布；[手动发布指南](./publishing.md) 始终适用。
+把真实的 Release 附件链接和 UTC 发布时间交给助手，请它按最新的 Cuprum-Store 说明生成记录并运行投稿检查。提交前核对包 ID、版本、许可证、依赖和 ZIP 内容，确认 PR 只新增这次发布的记录。
