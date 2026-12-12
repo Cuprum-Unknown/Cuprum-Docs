@@ -30,3 +30,7 @@ features:
     details: Find answers to common installation, setup, and multiplayer questions.
     link: /en/support/
 ---
+
+## Community
+
+For installation, mod, or multiplayer questions, join the QQ group **1134512060** (Cuprum development group, Chinese-speaking).
