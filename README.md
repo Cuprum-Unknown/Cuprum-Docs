@@ -22,6 +22,12 @@ npm run dev
 
 导航与侧栏在 `docs/.vitepress/config.mjs`，两种语言共用 `docs/.vitepress/theme/style.css`。
 
+## 像素主题
+
+首页图标位于 [docs/public/icons](docs/public/icons)。标题、侧栏分组和首页按钮使用客户端的[缝合像素字体](https://github.com/TakWolf/fusion-pixel-font)简体中文 12px 比例版，正文和代码沿用 VitePress 字体。
+
+[Cuprum Docs Pixel](docs/public/fonts/cuprum-docs.woff2) 是按现有中英文文档和导航文字裁剪并重命名的本地字体，附有[字体许可](docs/public/fonts/LICENSE.txt)。新增标题出现未收录的字时会回退到系统字体。更新字集时请保留子集名称和许可说明。
+
 ## 静态构建
 
 ```sh

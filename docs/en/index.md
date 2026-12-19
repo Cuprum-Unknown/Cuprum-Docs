@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: Cuprum
-  text: Documentation
+  text: Docs
   tagline: A desktop tool for managing mods and multiplayer rooms in Casualties Unknown.
   image:
     src: /cuprum-mark.png
@@ -17,17 +17,21 @@ hero:
       link: https://github.com/Cuprum-Unknown/Cuprum/releases
 
 features:
-  - title: Mod management
-    details: Import and install mods, and manage mod profiles.
+  - icon: { src: /icons/package.svg, alt: "", width: 32, height: 32 }
+    title: Mod management
+    details: Import, install, and update mods.
     link: /en/guide/mods
-  - title: Mod profiles
-    details: Reuse stored mod versions and switch between loadouts.
+  - icon: { src: /icons/folder.svg, alt: "", width: 32, height: 32 }
+    title: Mod profiles
+    details: Save and switch between mod loadouts.
     link: /en/guide/profiles
-  - title: Multiplayer
+  - icon: { src: /icons/players.svg, alt: "", width: 32, height: 32 }
+    title: Multiplayer
     details: Host a room or join a friend using a room code.
     link: /en/guide/multiplayer
-  - title: FAQ
-    details: Find answers to common installation, setup, and multiplayer questions.
+  - icon: { src: /icons/help.svg, alt: "", width: 32, height: 32 }
+    title: FAQ
+    details: Troubleshoot installation, setup, and multiplayer.
     link: /en/support/
 ---
 
