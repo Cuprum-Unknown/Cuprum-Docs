@@ -23,6 +23,13 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5
+        with:
+          typst-version: 0.15.1
+      - name: Install PDF fonts and WOFF2 tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends woff2 fonts-noto-core fonts-noto-cjk fonts-liberation fonts-dejavu-core
       - run: bun run build
         env:
           DOCS_BASE: /Cuprum-Docs/

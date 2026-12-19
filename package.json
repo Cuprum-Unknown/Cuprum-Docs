@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vitepress dev docs",
-    "build": "vitepress build docs",
+    "pdf": "node pdf/build.mjs",
+    "build": "node pdf/build.mjs && vitepress build docs",
     "preview": "vitepress preview docs"
   },
   "devDependencies": {
