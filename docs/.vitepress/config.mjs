@@ -35,11 +35,11 @@ export default defineConfig({
             text: '开发者文档',
             items: [
               { text: '选择包类型', link: '/developer/' },
-              { text: 'Mod、Patch 与 Fork 示例', link: '/developer/forks' },
-              { text: '填写 cuprum.toml', link: '/developer/manifest' },
+              { text: '各类包配方示例', link: '/developer/forks' },
+              { text: '编写 CUR v3 配方', link: '/developer/manifest' },
               { text: '依赖与兼容性', link: '/developer/dependencies' },
-              { text: '制作 ZIP', link: '/developer/layout' },
-              { text: '发布到 CUR', link: '/developer/publishing' },
+              { text: '安装规则与目标域', link: '/developer/layout' },
+              { text: '发布与第三方仓库', link: '/developer/publishing' },
               { text: '投稿规则与撤销', link: '/developer/policies' },
               { text: '用 AI 助手准备投稿', link: '/developer/skill' }
             ]
@@ -85,11 +85,11 @@ export default defineConfig({
             text: 'Developer Documentation',
             items: [
               { text: 'Choose a package type', link: '/en/developer/' },
-              { text: 'Mod, Patch and Fork examples', link: '/en/developer/forks' },
-              { text: 'Fill in cuprum.toml', link: '/en/developer/manifest' },
+              { text: 'Complete recipe examples', link: '/en/developer/forks' },
+              { text: 'Author a CUR v3 recipe', link: '/en/developer/manifest' },
               { text: 'Dependencies and compatibility', link: '/en/developer/dependencies' },
-              { text: 'Build the ZIP', link: '/en/developer/layout' },
-              { text: 'Publish to CUR', link: '/en/developer/publishing' },
+              { text: 'Install rules & target domains', link: '/en/developer/layout' },
+              { text: 'Publishing & third-party repos', link: '/en/developer/publishing' },
               { text: 'Rules and withdrawals', link: '/en/developer/policies' },
               { text: 'Using an AI assistant', link: '/en/developer/skill' }
             ]

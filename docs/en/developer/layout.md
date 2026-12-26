@@ -1,29 +1,39 @@
-# Build the release ZIP
+# Declarative install rules and target domains
 
-Include the compiled plugin and the resources it needs to run. When you open the ZIP, you should see the `BepInEx` folder at the top level.
+CUR v3 consumes upstream `.zip`, `.7z`, `.rar` archives or standalone files directly — upstream releases never need to be repacked into a special folder hierarchy. `[[install]]` rules select and place files deterministically with **zero script execution**.
 
-## Pick the files for your package
+## `[[install]]` rule fields {#v3-install}
 
-Each row represents a separate ZIP and shows just the plugin file.
+`metapack` must omit `install`; other package kinds declare 1–64 rules executed in declaration order:
 
-| Package | Path inside the ZIP |
+| Field | Purpose |
 | --- | --- |
-| Mod · Bag Search | `BepInEx/plugins/BagSearch/BagSearch.dll` |
-| Patch · Chinese input fix | `BepInEx/plugins/BagSearchInputFix/BagSearchInputFix.dll` |
-| Fork · Bag Search Plus | `BepInEx/plugins/BagSearchPlus/BagSearchPlus.dll` |
+| `from` | References a declared `sources[].id` |
+| `target` | Destination domain: `plugins`, `patchers`, `config`, `sprites` or `lang` |
+| `strip_prefix` | Relative POSIX prefix stripped before matching (files outside the prefix are skipped) |
+| `include` / `exclude` | Up to 32 safe glob patterns (supports whole-segment `**` and intra-segment `*` only; rejects `?`, `[...]`, `{a,b}`, `..` and `\`) |
+| `directory` | `plugins` only: deploys under `BepInEx/plugins/<directory>/` (must agree across rules) |
+| `into` | Relative destination subdirectory inside the target (`lang` forbids `into`) |
+| `rename` | Safe single filename; requires the rule to match **exactly 1 file** |
+| `on_conflict` | When a later rule hits an earlier rule’s destination: `error` (default) or `replace` |
+| `policy` | `config` only: `preserve` keeps user-edited config files on upgrade and writes updated defaults beside them as `<file>.cur-new` |
+| `optional` | Default `false`; when `true`, matching 0 files does not abort assembly |
 
-A Patch ships its own DLL. A Fork should include everything its edition needs to run. Put textures, translations and other resources next to the plugin, for example at `BepInEx/plugins/BagSearch/lang/zh-CN.json`.
+## Allowed targets per `package.kind`
 
-The ZIP root can also contain `README.md`, `LICENSE`, `LICENSE.txt` and `cuprum.toml`. Include the credits and license files required by the license. You’ll need your project’s `cuprum.toml` for submission. Including it in the ZIP is optional. If you do, its contents must match the one you submit.
+| `package.kind` | Allowed `target` values | Target location & security checks |
+| --- | --- | --- |
+| `mod`, `patch`, `fork` | `plugins`, `patchers`, `config` | `BepInEx/plugins/`, `BepInEx/patchers/`, `BepInEx/config/`; every `.dll` must pass PE (`MZ`) header verification |
+| `assets` | `plugins`, `sprites`, `config` | `sprites` deploys to `CustomSprites/`; executables/DLLs are blocked in non-code targets |
+| `localization` | `lang` | Top-level full-game translation JSON only; no subdirectories or executables |
+| `metapack` | *(none)* | Must omit `sources` and `install` |
 
-## Check before uploading
+## Check before publishing
 
-- The archive opens directly to `BepInEx/plugins/` with at least one DLL inside. There’s no outer project folder.
-- Leave out game files, personal settings, saves, secrets and anything you lack permission to distribute.
-- Leave out `BepInEx/config` and `BepInEx/patchers`. Harmony patches that run as regular plugins are supported. Preloader patchers aren’t.
-- Make sure filenames are unique even when ignoring case. Avoid symbolic links, absolute paths and `..`.
-- Test the ZIP on a clean copy of the game with only the listed prerequisites. Check that the plugin loads, its resources appear and the installation instructions cover every step.
+- Compute the 64-character lowercase SHA-256 of each uploaded file (`sha256sum` on Linux/macOS or `Get-FileHash -Algorithm SHA256` on Windows) and place it in `sources[].sha256`.
+- Leave out game files, personal settings, saves, secrets and anything you lack permission to distribute; include required license and attribution files.
+- Assembled destination paths must be unique even when ignoring case. Symbolic links, absolute paths and `..` are rejected.
+- Archives are limited to 1 GiB compressed, 2 GiB extracted, 512 MiB per file and 4096 files and directories combined.
+- Test on a clean copy of the game as a [local recipe](./publishing.md#local-recipe) before submitting.
 
-The ZIP can be up to 1 GiB, with up to 2 GiB extracted, 512 MiB per file and 4096 files and directories combined.
-
-Once the ZIP is ready, [upload it and submit your package](./publishing.md).
+Once ready, [publish to CUR or host a third-party repository](./publishing.md).

@@ -1,57 +1,88 @@
-# 发布到 CUR
+# 发布到 CUR 与搭建第三方仓库
 
-一份发布需要两个文件。**玩家下载的 ZIP 放在你自己的 GitHub Release，提交到 Cuprum-Store 的是一个 JSON 发布记录。**
+官方 CUR 仓库与第三方仓库使用同一套 CUR v3 配方与快照工具。开始前请准备 Python 3.11 或更高版本，并阅读[投稿规则](./policies.md)。
 
-开始前准备好 [cuprum.toml](./manifest.md)、[插件 ZIP](./layout.md) 和 Python 3.11 或更高版本，读一下[投稿规则](./policies.md)。下文以 Alice 发布 Bag Search 1.0.0 为例，三种包的流程相同。
+## 1. 准备上游产物与配方
 
-## 1. 上传插件
+将编译好的插件压缩包（`.zip`/`.7z`/`.rar`）或单文件发布到上游的公开 GitHub Release（或 GitLab / Codeberg / 其他公开 HTTPS 下载地址；如托管于 Nexus Mods 则改用 `manual` 来源）。
 
-在自己的 GitHub 项目里创建公开 Release，上传 `bag-search.zip` 并发布。请使用自己打包的附件，GitHub 自动生成的源码压缩包通常没有编译好的插件。
+计算每个来源文件的 64 位小写 SHA-256，编写 `.toml`（或 `.json`）配方文件，并记下 UTC 发布时间（例如 `2026-12-26T00:00:00Z`）。
 
-复制 ZIP 附件的下载链接，并记下 Release 的实际发布时间。时间换算成 UTC，精确到秒，例如 `2026-12-08T00:00:00Z`。
+## 2. 本机预览测试 {#local-recipe}
 
-## 2. 生成发布记录
-
-在 GitHub 上 Fork [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store)。这里 Fork 仓库只是为了投稿，发布任何类型的包都可以这样做。
-
-从你的模组项目根目录执行下面的命令，把 `YOUR-GITHUB-NAME` 改成你的 GitHub 用户名。如果旁边已有自己的 Cuprum-Store 副本，先同步最新内容，跳过克隆。
+投稿前建议先用本机配方完整实测一次：将 `package.id` 临时改为 `cur:local/<命名空间>/<包名>` 并暂时省略 `[publication]`，运行校验脚本：
 
 ```sh
-git clone https://github.com/YOUR-GITHUB-NAME/Cuprum-Store.git ../Cuprum-Store
+python ../Cuprum-Store/cur/recipe.py check my-mod.toml --local
 ```
 
-仍在模组项目根目录，把下面的 ZIP 文件名、附件直链和发布时间换成实际值。请使用刚才上传的同一份 ZIP。
+打开 Cuprum 的 **模组 → 浏览 → CUR → 加载本地配方**，选择该文件即可在任务中心预览依赖求解、外部主机确认、手动来源匹配与目标域落盘计划，并完成实机验证。
 
-```sh
-python ../Cuprum-Store/cur/entry.py cuprum.toml bag-search.zip https://github.com/alice/bag-search/releases/download/v1.0.0/bag-search.zip 2026-12-08T00:00:00Z --output-root ../Cuprum-Store
-```
+## 3. 提交到官方 Cuprum-Store
 
-命令会检查包信息和 ZIP，然后在本地 Cuprum-Store 中生成文件并显示路径。Alice 会得到 `cur/packages/alice/bag-search/1.0.0.json`。工具不会替你上传或提交文件。
+1. 在 GitHub 上 Fork [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store) 并克隆到本地（如已有副本请先同步最新内容）：
 
-## 3. 检查并提交
+   ```sh
+   git clone https://github.com/YOUR-GITHUB-NAME/Cuprum-Store.git ../Cuprum-Store
+   ```
 
-进入 Cuprum-Store，检查发布记录和待提交的文件。
+2. 将 `package.id` 设为官方 ID `cur:<命名空间>/<包名>`，补上 `[publication]` 的 `published_at`，保存为：
 
-```sh
-cd ../Cuprum-Store
-python cur/snapshot.py check
-git status --short --untracked-files=all
-```
+   ```text
+   cur/packages/<namespace>/<name>/<version>.toml
+   ```
 
-确认只有这次发布的 JSON 文件需要提交。将它提交并推送到自己的仓库，然后向 Cuprum-Store 发起 Pull Request（PR）。不要提交 ZIP、改写旧记录或编辑 `cur/index.json`。
+   （若 `revision > 1`，文件名为 `<version>-<revision>.toml`。）
 
-在 PR 里简要说明插件功能和测试过的版本。Patch 请注明需要哪个原版，Fork 请说明上游、授权、改动及能否共存。审核合并并发布后，玩家可在支持 CUR v2 的 Cuprum 中刷新目录，搜索包名并安装。
+3. 在 Cuprum-Store 根目录运行检查并确认变更范围：
+
+   ```sh
+   cd ../Cuprum-Store
+   python cur/snapshot.py check
+   python -m unittest discover -s cur
+   git status --short --untracked-files=all
+   ```
+
+4. 确认只新增了本次发布的配方文件（切勿提交压缩包或改动历史记录），提交推送后向 Cuprum-Store 发起 Pull Request（PR）。审核合并并发布到 `cur-v3` 分支后，玩家刷新 CUR 即可搜索安装。
+
+## 搭建只读第三方 CUR 仓库 {#third-party-repo}
+
+任何社区或好友群组都可以用任意静态 HTTPS 托管服务（GitHub Pages、Cloudflare Pages、Codeberg Pages 等）发布自己的只读 CUR v3 仓库：
+
+1. 选择唯一仓库 ID（`<repo>`，不能为 `official` 或 `local`），按如下结构存放配方与可选撤销标记：
+
+   ```text
+   recipes/<namespace>/<name>/<version>.toml
+   recipes/<namespace>/<name>/<version>-2.toml
+   recipes/<namespace>/<name>/<version>.revoked.json
+   ```
+
+   每个配方的 `package.id` 必须严格匹配 `cur:<repo>/<namespace>/<name>`，防止冒充官方或其他仓库的包。
+
+2. 使用 `cur/snapshot.py` 校验并生成静态目录与分包索引（`catalog.json` 与 `packages/<namespace>/<name>.json`，每文件不超过 2 MiB）：
+
+   ```sh
+   python cur/snapshot.py check --source recipes --repo friends
+   python cur/snapshot.py build recipes dist --repo friends --revision "$(git rev-parse HEAD)"
+   ```
+
+3. 将 `dist/` 部署到干净的公开 HTTPS 路径，把 `https://<你的域名>/<路径>/catalog.json` 与仓库 ID 分享给玩家，由玩家在 **设置 → 服务** 中添加。
 
 ## 后续更新 {#update}
 
-保留原来的包 ID，把版本改为新号码，例如从 `1.0.0` 改到 `1.0.1`。重新打包，创建新 Release，再提交新的 JSON 文件。即使只修改介绍，也要发布新版本。严重问题可以[申请撤销](./policies.md#withdraw)。
+保留原来的包 ID，绝不覆盖已发布文件或改写历史记录：
+
+- **上游版本更新**：递增 `version`（例如 `1.4.0` → `1.4.1`），新增 `1.4.1.toml`。
+- **仅修正配方规则或元数据**：保持 `version` 不变，递增 `revision`（例如 `revision = 2`，新增 `1.4.0-2.toml`）。
+
+严重问题请[申请撤销](./policies.md#withdraw)。
 
 ## 常见问题
 
 | 遇到的情况 | 先检查 |
 | --- | --- |
-| 提示文件已存在 | 确认是否已发布过这个版本。工具不会覆盖已有记录 |
-| 提示 ZIP 路径不支持 | 打开 ZIP，第一层应该能看到 `BepInEx` |
-| 提示包信息不一致 | ZIP 中的 `cuprum.toml` 是否还是旧版 |
-| 本地通过，PR 检查下载失败 | 退出 GitHub 账号后，附件直链是否仍能下载同一份 ZIP |
-| 玩家看不到新版本 | 确认投稿已合并并发布，再更新 Cuprum 并刷新 CUR。旧版客户端看不到新投稿 |
+| `snapshot.py check` 报路径与 ID 不匹配 | 确认目录 `<namespace>/<name>/<version>[-<rev>].toml` 与配方内的 `id`/`version`/`revision` 完全一致 |
+| 下载主机被拒绝 | 检查是否使用了 Nexus CDN、IP、非 HTTPS 或带查询参数的链接 |
+| 本地组装提示未匹配到文件 | 核对 `strip_prefix` 与 `include` 是否与压缩包内部真实路径一致 |
+| 第三方仓库加载失败 | 确认 URL 以 `/catalog.json` 结尾，且所有包 ID 均属于 `cur:<repo>/` |
+| 玩家看不到新版本 | 确认 PR 已合并并已触发 `Publish CUR v3 snapshot` 发布，再刷新 CUR |

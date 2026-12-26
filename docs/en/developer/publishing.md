@@ -1,57 +1,88 @@
-# Publish to CUR
+# Publish to CUR and host third-party repositories
 
-A release has two files. **Host the player’s ZIP on your GitHub Release and submit one JSON release record to Cuprum-Store.**
+The official CUR repository and third-party repositories share the exact same CUR v3 recipe format and snapshot tooling. Prepare Python 3.11 or newer and read the [submission rules](./policies.md) before starting.
 
-Prepare [cuprum.toml](./manifest.md), the [plugin ZIP](./layout.md) and Python 3.11 or newer. Read the [submission rules](./policies.md). We’ll follow Alice as she publishes Bag Search 1.0.0. The steps are the same for all three package types.
+## 1. Publish upstream artifacts and write the recipe
 
-## 1. Upload the plugin
+Upload your compiled archive (`.zip`/`.7z`/`.rar`) or standalone file to a public GitHub Release (or GitLab / Codeberg / another public HTTPS host; use a `manual` source for Nexus Mods).
 
-Create a public Release in your GitHub project, attach `bag-search.zip` and publish it. Use the ZIP you built. GitHub’s automatic source archives usually lack the compiled plugin.
+Compute the 64-character lowercase SHA-256 of each source file, author your `.toml` (or `.json`) recipe, and note the UTC publication timestamp (e.g. `2026-12-26T00:00:00Z`).
 
-Copy the ZIP asset’s direct download link. Note the actual Release publication time in UTC, down to the second, for example `2026-12-08T00:00:00Z`.
+## 2. Test locally first {#local-recipe}
 
-## 2. Generate the release record
-
-Fork [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store) on GitHub. Forking this repository lets you submit changes and has no bearing on your package category.
-
-Run the following command from your mod project root, replacing `YOUR-GITHUB-NAME` with your GitHub username. If you already have your copy of Cuprum-Store next to your project, bring it up to date and skip the clone.
+Before submitting, test your recipe directly in Cuprum by temporarily setting `package.id` to `cur:local/<namespace>/<name>` and omitting `[publication]`:
 
 ```sh
-git clone https://github.com/YOUR-GITHUB-NAME/Cuprum-Store.git ../Cuprum-Store
+python ../Cuprum-Store/cur/recipe.py check my-mod.toml --local
 ```
 
-Stay in your mod project root. Substitute the actual ZIP filename, download link and publication time below. Use the exact ZIP you uploaded.
+Open **Mods → Browse → CUR → Load Local Recipe** in Cuprum and select the file. The Task Center previews dependency resolution, external host prompts, manual source pickers and target domains before installing.
 
-```sh
-python ../Cuprum-Store/cur/entry.py cuprum.toml bag-search.zip https://github.com/alice/bag-search/releases/download/v1.0.0/bag-search.zip 2026-12-08T00:00:00Z --output-root ../Cuprum-Store
-```
+## 3. Submit to official Cuprum-Store
 
-The command checks your package details and ZIP, writes a new file in your local Cuprum-Store copy and prints its path. Alice gets `cur/packages/alice/bag-search/1.0.0.json`. The tool doesn’t upload or commit anything.
+1. Fork [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store) on GitHub and clone your fork (or update your existing checkout):
 
-## 3. Check and submit
+   ```sh
+   git clone https://github.com/YOUR-GITHUB-NAME/Cuprum-Store.git ../Cuprum-Store
+   ```
 
-Switch to Cuprum-Store and check the record and the files you’re about to submit.
+2. Set `package.id` to your official ID `cur:<namespace>/<name>`, add `[publication]` with `published_at`, and save it as:
 
-```sh
-cd ../Cuprum-Store
-python cur/snapshot.py check
-git status --short --untracked-files=all
-```
+   ```text
+   cur/packages/<namespace>/<name>/<version>.toml
+   ```
 
-Confirm that only this release’s JSON file needs to be submitted. Commit it, push it to your fork and open a pull request (PR) to Cuprum-Store. Leave out the ZIP and keep existing records and `cur/index.json` unchanged.
+   (Use `<version>-<revision>.toml` when `revision > 1`.)
 
-Briefly explain what the plugin does and which versions you tested. For a Patch, name the required original. For a Fork, cover the upstream project, redistribution rights, changes and whether both editions can run together. After the PR is merged and published, players using a Cuprum version that supports CUR v2 can refresh the directory and search for your package.
+3. Validate from the Cuprum-Store root and inspect staged files:
+
+   ```sh
+   cd ../Cuprum-Store
+   python cur/snapshot.py check
+   python -m unittest discover -s cur
+   git status --short --untracked-files=all
+   ```
+
+4. Confirm only the new recipe file is added (never commit archives or edit published records). Commit, push to your fork and open a pull request (PR) to Cuprum-Store. Once merged and published to the `cur-v3` branch, players can refresh CUR and install your package.
+
+## Host a read-only third-party CUR repository {#third-party-repo}
+
+Any community or friend group can host a static read-only CUR v3 repository on any clean HTTPS host (GitHub Pages, Cloudflare Pages, Codeberg Pages, etc.):
+
+1. Pick a unique repository ID (`<repo>`, never `official` or `local`) and organize recipes and optional revocation markers as:
+
+   ```text
+   recipes/<namespace>/<name>/<version>.toml
+   recipes/<namespace>/<name>/<version>-2.toml
+   recipes/<namespace>/<name>/<version>.revoked.json
+   ```
+
+   Every recipe’s `package.id` must match `cur:<repo>/<namespace>/<name>` to prevent impersonating official or other third-party packages.
+
+2. Validate and build static `catalog.json` and `packages/<namespace>/<name>.json` shards (each at most 2 MiB) using `cur/snapshot.py`:
+
+   ```sh
+   python cur/snapshot.py check --source recipes --repo friends
+   python cur/snapshot.py build recipes dist --repo friends --revision "$(git rev-parse HEAD)"
+   ```
+
+3. Serve `dist/` over clean public HTTPS and share `https://<your-host>/<path>/catalog.json` plus the repo ID so players can add it in **Settings → Services**.
 
 ## Publish an update {#update}
 
-Keep the package ID and choose a new version, for example `1.0.1` after `1.0.0`. Rebuild the ZIP, publish a new Release and submit the new JSON file. Even a description correction needs a new version. For serious problems, [request a withdrawal](./policies.md#withdraw).
+Keep the package ID and never overwrite an existing artifact or rewrite a published record:
+
+- **Upstream release:** bump `version` (e.g. `1.4.0` → `1.4.1`) and add `1.4.1.toml`.
+- **Recipe-only fix:** keep `version` unchanged and increment `revision` (e.g. `revision = 2`, add `1.4.0-2.toml`).
+
+For serious problems, [request a withdrawal](./policies.md#withdraw).
 
 ## Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
-| The output file already exists | Check whether you already published this version. The tool won’t overwrite a record |
-| Unsupported ZIP path | Open the archive and look for `BepInEx` at the top level |
-| Package details don’t match | Check for an outdated `cuprum.toml` in the ZIP |
-| Local checks pass but the PR download fails | Sign out of GitHub and check that the asset link still downloads the same ZIP |
-| Players can’t see the release | Confirm it was merged and published, then update Cuprum and refresh CUR. Older clients won’t see new submissions |
+| `snapshot.py check` reports ID/path mismatch | Confirm `<namespace>/<name>/<version>[-<rev>].toml` matches the recipe’s `id`, `version` and `revision` |
+| Download host rejected | Ensure the URL is clean HTTPS without query strings, IP literals or Nexus CDN hosts |
+| Local assembly matched 0 files | Verify `strip_prefix` and `include` against the actual paths inside the archive |
+| Third-party catalog fails to load | Confirm the URL ends with `/catalog.json` and every package ID uses `cur:<repo>/` |
+| Players can’t see the release | Confirm the PR was merged and `Publish CUR v3 snapshot` ran, then refresh CUR |

@@ -1,29 +1,39 @@
-# 制作发布用的 ZIP
+# 声明式安装规则与目标域
 
-把编译好的插件和运行时需要的资源放进 ZIP。打开压缩包，第一层就应该能看到 `BepInEx` 文件夹。
+CUR v3 直接消费上游发布的 `.zip`、`.7z`、`.rar` 压缩包或单文件，无需强迫上游改造目录结构。通过按顺序执行的 `[[install]]` 声明式规则挑选并落盘文件，**全程不运行任何脚本**。
 
-## 按你的包类型选择文件
+## `[[install]]` 规则字段 {#v3-install}
 
-下面三行代表三个不同的 ZIP，每个示例只列出插件文件。
+`metapack` 必须省略 `install`；其他包类型可声明 1–64 条规则，按书写顺序执行：
 
-| 包 | ZIP 中的文件路径 |
+| 字段 | 作用 |
 | --- | --- |
-| Mod · 背包搜索 | `BepInEx/plugins/BagSearch/BagSearch.dll` |
-| Patch · 中文输入修复 | `BepInEx/plugins/BagSearchInputFix/BagSearchInputFix.dll` |
-| Fork · 背包搜索增强版 | `BepInEx/plugins/BagSearchPlus/BagSearchPlus.dll` |
+| `from` | 引用的 `sources[].id` |
+| `target` | 目标域：`plugins`、`patchers`、`config`、`sprites` 或 `lang` |
+| `strip_prefix` | 匹配前剥离的相对路径前缀（不在该前缀下的文件被跳过） |
+| `include` / `exclude` | 最多 32 条安全路径通配符（仅支持整段 `**` 与段内 `*`，拒绝 `?`、`[...]`、`{a,b}`、`..` 和反斜杠） |
+| `directory` | 仅限 `plugins`：指定部署到 `BepInEx/plugins/<directory>/`（同配方中多条规则须一致） |
+| `into` | 目标域下的相对子目录（`lang` 禁止嵌套子目录） |
+| `rename` | 重命名为安全单文件名，要求该条规则**恰好匹配 1 个文件** |
+| `on_conflict` | 后续规则与前面规则落盘路径重名时：`error`（默认，报错）或 `replace`（覆盖前一条规则产出） |
+| `policy` | 仅限 `config`：`preserve` 表示升级时保留用户已修改的配置，并将新版默认配置写为 `<文件名>.cur-new` |
+| `optional` | 默认 `false`；设为 `true` 时该规则匹配 0 个文件不会中止组装 |
 
-补丁只带自己的 DLL。派生版要带齐自己运行所需的文件。如果需要纹理、翻译等资源，建议放在插件旁边，例如 `BepInEx/plugins/BagSearch/lang/zh-CN.json`。
+## 不同 `kind` 允许写入的目标域
 
-ZIP 根目录还可以放 `README.md`、`LICENSE`、`LICENSE.txt` 和 `cuprum.toml`。按许可证要求保留署名和许可文件。项目里的 `cuprum.toml` 用于投稿，可以不放进 ZIP。如果放进去，内容要与投稿时使用的文件一致。
+| `package.kind` | 允许的 `target` | 落盘位置与安全检查 |
+| --- | --- | --- |
+| `mod`、`patch`、`fork` | `plugins`、`patchers`、`config` | `BepInEx/plugins/`、`BepInEx/patchers/`、`BepInEx/config/`；所有 `.dll` 须通过有效 PE（`MZ`）头检查 |
+| `assets` | `plugins`、`sprites`、`config` | `sprites` 落盘到 `CustomSprites/`；非代码目标禁止 `.dll`/`.exe` 等可执行文件 |
+| `localization` | `lang` | 仅限顶层正式版游戏翻译 JSON，禁止嵌套目录与可执行文件 |
+| `metapack` | 无 | 不得声明 `sources` 或 `install` |
 
-## 上传前自查
+## 打包与发布前自查
 
-- 打开 ZIP 能直接看到 `BepInEx/plugins/`，其中至少有一个 DLL。外面没有多余的项目文件夹。
-- 没有打包游戏文件、个人配置、存档、密钥或无权分发的文件。
-- 没有放入 `BepInEx/config` 或 `BepInEx/patchers`。以普通插件运行的 Harmony 补丁可以发布，预加载补丁暂不支持。
-- 文件名没有重复，忽略大小写后也不重复。不要使用符号链接、绝对路径或 `..`。
-- 用干净的游戏副本测试 ZIP，只装你列出的前置模组。确认插件能加载，资源能正常显示，安装说明没有遗漏。
+- 使用 `sha256sum`（Windows 可用 `Get-FileHash -Algorithm SHA256`）计算真实上传文件的 64 位小写 SHA-256，填入 `sources[].sha256`。
+- 不要包含游戏原始文件、个人配置、存档、密钥或无权分发的文件；按许可证要求保留署名与许可文件。
+- 最终组装产出的文件路径不能重复（忽略大小写后也不重复），禁止符号链接、绝对路径与 `..`。
+- 单个压缩包上限为 1 GiB，解压后总计最多 2 GiB，单文件最多 512 MiB，文件和目录合计最多 4096 项。
+- 先在干净的游戏副本上用[本机配方](./publishing.md#local-recipe)完整预览并测试加载，确认插件、配置或素材正常工作。
 
-大文件限制为 ZIP 最大 1 GiB，解压后总计最多 2 GiB，单文件最多 512 MiB，压缩包内的文件和目录合计最多 4096 项。
-
-检查完成后，[上传 ZIP 并投稿](./publishing.md)。
+检查完成后，[发布到 CUR 或搭建第三方仓库](./publishing.md)。

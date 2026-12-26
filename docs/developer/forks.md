@@ -1,80 +1,197 @@
-# 三种包的完整示例
+# 各类包的完整配方示例
 
-选下面一份，保存为项目根目录的 `cuprum.toml`。示例中的作者、包名、版本和地址都是虚构的。请换成自己的信息，并填写实际许可证。
+所有 CUR 包（官方仓库、本机测试、第三方仓库）统一使用 **CUR v3 声明式配方**（`.toml` 或 `.json`）。示例中的作者、包名、版本、哈希和地址均为虚构，请替换为实际信息与真实许可证。
 
 ## Mod · 发布自己的功能 {#mod}
 
-Alice 写了一个让玩家按名称查找物品的插件。它能独立运行，ZIP 里只需要放她自己的 `BagSearch.dll`。
+Alice 写了一个带默认配置与可选拼音插件的背包搜索模组。上游 GitHub Release 压缩包里带有一层 `BagSearch-v1.4.0/` 目录，配方通过 `strip_prefix` 与 `directory` 直接声明落盘位置，无需重新打包。
 
 ```toml
+schema_version = 3
+
 [package]
 id = "cur:alice/bag-search"
-version = "1.0.0"
+version = "1.4.0"
+revision = 1
+kind = "mod"
 name = "Bag Search"
-category = "mod"
-source = "https://github.com/alice/bag-search"
+upstream = "https://github.com/alice/bag-search"
 license = "MIT"
-description = "在背包顶部输入物品名称，快速筛选物品。"
-```
+summary = "支持快捷键与自定义配置的背包搜索插件。"
+tags = ["ui", "qol"]
 
-如果你的插件还需要公共库，给它[添加依赖](./dependencies.md)。如果没有其他要求，可以直接[打包](./layout.md)。
+[relations]
+depends = ["bepinex>=5.4.21,<6.0.0"]
+
+[[relations.optdepends]]
+requirement = "cur:alice/pinyin-helper>=1.0.0,<2.0.0"
+reason = "提供中文拼音检索支持。"
+
+[[sources]]
+id = "release"
+kind = "archive"
+format = "zip"
+sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+[sources.origin]
+type = "https"
+url = "https://github.com/alice/bag-search/releases/download/v1.4.0/bag-search-1.4.0.zip"
+
+[[sources]]
+id = "cfg"
+kind = "file"
+filename = "alice.bagsearch.cfg"
+sha256 = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+
+[sources.origin]
+type = "https"
+url = "https://raw.githubusercontent.com/alice/bag-search/v1.4.0/alice.bagsearch.cfg"
+
+[[install]]
+from = "release"
+strip_prefix = "BagSearch-v1.4.0"
+include = ["BagSearch.dll", "Assets/**"]
+exclude = ["**/*.pdb"]
+target = "plugins"
+directory = "BagSearch"
+
+[[install]]
+from = "cfg"
+target = "config"
+policy = "preserve"
+
+[publication]
+published_at = "2026-12-26T00:00:00Z"
+```
 
 ## Patch · 给原版加一个修复插件 {#patch}
 
-Bob 发现 Bag Search 1.0.0 无法输入中文。他另写了一个插件，必须和原版一起启用。Bob 只分发 `BagSearchInputFix.dll`，通过 `dependencies` 告诉 Cuprum 玩家还需要原版。
+Bob 发现 Bag Search 1.4.0 无法输入中文，另写了一个修复插件，必须和原版一起启用。Bob 只分发 `BagSearchInputFix.dll`，在 `[relations].depends` 中声明对原版的依赖。
 
 ```toml
+schema_version = 3
+
 [package]
 id = "cur:bob/bag-search-input-fix"
 version = "1.0.0"
+kind = "patch"
 name = "Bag Search Input Fix"
-category = "patch"
-source = "https://github.com/bob/bag-search-input-fix"
+upstream = "https://github.com/bob/bag-search-input-fix"
 license = "MIT"
-description = "修复搜索框无法输入中文的问题。请与 Bag Search 1.0.0 一起启用。"
-dependencies = ["cur:alice/bag-search@1.0.0"]
+description = "修复搜索框无法输入中文的问题。请与 Bag Search 1.4.0 一起启用。"
+
+[relations]
+depends = ["cur:alice/bag-search@1.4.0"]
+
+[[sources]]
+id = "dll"
+kind = "file"
+filename = "BagSearchInputFix.dll"
+sha256 = "1111111111111111111111111111111111111111111111111111111111111111"
+
+[sources.origin]
+type = "https"
+url = "https://github.com/bob/bag-search-input-fix/releases/download/v1.0.0/BagSearchInputFix.dll"
+
+[[install]]
+from = "dll"
+target = "plugins"
+directory = "BagSearchInputFix"
+
+[publication]
+published_at = "2026-12-26T00:00:00Z"
 ```
 
-Bob 只测试过原版 1.0.0，所以写明这个版本。不要把原版 DLL 再装进补丁 ZIP，也不要把原版列为冲突。
-
-如果原版只在其他平台发布，请在介绍中写清原版名称、下载地址和测试过的版本，提醒玩家先安装。下载链接不能写进 `dependencies`，Cuprum 也无法替玩家自动安装这个外部依赖。
+不要把原版 DLL 打包进补丁，也不要把原版列为冲突。如果原版在 Thunderstore 发布，可直接依赖 `thunderstore:<Owner>-<Name>`。
 
 ## Fork · 维护自己的派生版 {#fork}
 
-Carol 获得了再分发许可，直接在 Alice 的代码里修好中文输入，还加了拼音搜索。玩家安装 Carol 的完整版本即可。她给项目取了独立的包 ID，保留上游署名，并说明改了什么。
+Carol 获得了再分发许可，直接在 Alice 的代码里修好中文输入并增加拼音搜索。她选择独立包 ID，通过 `fork_of` 指明上游，并在 `[relations]` 声明冲突与替代关系。
 
 ```toml
+schema_version = 3
+
 [package]
 id = "cur:carol/bag-search-plus"
 version = "2.0.0"
-name = "Bag Search Plus"
-category = "fork"
+kind = "fork"
 fork_of = "cur:alice/bag-search"
-source = "https://github.com/carol/bag-search-plus"
+name = "Bag Search Plus"
+upstream = "https://github.com/carol/bag-search-plus"
 license = "MIT"
-description = "基于 Alice 的 Bag Search，修复中文输入并增加拼音搜索。请先停用原版。"
+description = "基于 Alice 的 Bag Search，修复中文输入并增加拼音搜索。"
 
-[package.relations]
+[relations]
 conflicts = ["cur:alice/bag-search"]
-```
+replaces = ["cur:alice/bag-search"]
 
-`source` 指向 Carol 的项目，`fork_of` 指向原版。原版没有 CUR 包时，把 `fork_of` 换成上游的 HTTPS 源码地址，例如 `"https://github.com/alice/bag-search"`，并删去引用不存在的包 ID 的关系声明。
+[[sources]]
+id = "release"
+kind = "archive"
+format = "zip"
+sha256 = "2222222222222222222222222222222222222222222222222222222222222222"
+
+[sources.origin]
+type = "https"
+url = "https://github.com/carol/bag-search-plus/releases/download/v2.0.0/bag-search-plus.zip"
+
+[[install]]
+from = "release"
+target = "plugins"
+directory = "BagSearchPlus"
+
+[publication]
+published_at = "2026-12-26T00:00:00Z"
+```
 
 ### 我的 Fork 能替代原版吗？ {#compatibility}
 
-分两步判断。
+分两步判断：
 
-1. **能与原版同时启用吗？** 上例中两个搜索框会互相干扰，所以写了 `conflicts`。如果能共存，删去这一行。
-2. **依赖原版的其他模组，用你的版本也能正常工作吗？** 如果还没验证，先不写 `provides`。能自己运行并不足以证明兼容。
+1. **能与原版同时启用吗？** 如果两者冲突，写 `conflicts`；希望玩家安装你的 Fork 时在任务中心显式确认替换原版，可加上 `replaces`。
+2. **依赖原版的其他模组，用你的版本也能正常工作吗？** 验证通过后再在 `[relations]` 中填写精确版本的 `provides = ["cur:alice/bag-search@1.4.0"]`。未验证前不要填写。
 
-假设 Carol 又测试了几个需要原版 1.0.0 的模组，确认自己的版本可以满足它们对原版的要求。此时把上例末尾的关系段换成下面这段。
+玩家明确选择原版时，Cuprum 仍会安装原版或提示冲突，绝不会静默换成 Fork。
+
+## Assets、Localization 与 Metapack 示例 {#v3-kinds}
+
+### Assets（素材包）与 `manual` 手动来源
+
+当上游资源托管在 Nexus Mods 等需浏览器下载的站点时，使用 `manual` 来源，Cuprum 会引导玩家打开公开页面并校验本地文件的 SHA-256：
 
 ```toml
-[package.relations]
-conflicts = ["cur:alice/bag-search"]
-provides = ["cur:alice/bag-search@1.0.0"]
+schema_version = 3
+
+[package]
+id = "cur:local/dana/pixel-hud"
+version = "1.0.0"
+kind = "assets"
+name = "Pixel HUD Sprites"
+upstream = "https://www.nexusmods.com/scavprototype/mods/1234"
+license = "CC-BY-4.0"
+
+[[sources]]
+id = "pack"
+kind = "archive"
+format = "7z"
+sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+[sources.origin]
+type = "manual"
+page_url = "https://www.nexusmods.com/scavprototype/mods/1234"
+filename_hint = "pixel-hud-1.0.0.7z"
+note = "请从页面下载 v1.0.0 主文件后在此选择。"
+
+[[install]]
+from = "pack"
+include = ["**/*.png"]
+target = "sprites"
+into = "PixelHud"
 ```
 
-两个版本号各有用途。玩家安装的是 Carol 的 **2.0.0**，它可以满足其他模组对 Alice 的 **1.0.0** 的要求。玩家明确选择原版时，Cuprum 仍会安装原版或提示冲突，不会自行换成 Fork。
+### Localization（译本）与 Metapack（纯依赖元包）
 
-下一步可以[核对包信息](./manifest.md)，或直接[制作 ZIP](./layout.md)。
+- **`localization`**：仅允许 `target = "lang"` 且不设 `into`，安装顶层正式版游戏翻译 JSON，无需 BepInEx。
+- **`metapack`**：省略 `sources` 和 `install`，只在 `[relations]` 中列出 `depends`（可混合 CUR 与 `thunderstore:<Owner>-<Name>`）与可选的 `optdepends`，一键安装整组模组。
+
+下一步可以[查阅完整配方字段](./manifest.md)，或了解[组装规则与安全限制](./layout.md)。
